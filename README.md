@@ -1,25 +1,20 @@
-# VYRALX — Creator Command Centre (starter)
+# VYRALX — Creator Command Centre
 
-This is the first responsive frontend scaffold for VYRALX.
-
-## Included
-- Responsive desktop/mobile dashboard shell
-- Navigation for Shorts, Long-form, Unified Intelligence, Mission 100K, Tasks, Achievements, Reports and Settings
-- Clearly labelled demo/placeholder metrics (no fabricated live analytics)
-- Mission 100K baseline set to 26 / 100,000
-- Visual placeholders for trend chart and AI Manager
+A responsive, static frontend prototype for Relatable Enough.
 
 ## Run locally
-1. Install Node.js 20+.
-2. Extract this folder.
-3. Run `npm install`.
-4. Run `npm run dev`.
-5. Open `http://localhost:3000`.
+Open `index.html` in a browser. No build step is required.
 
-## Important next steps
-- This is a frontend prototype, not a deployed or connected product.
-- YouTube OAuth/backend/database are not implemented yet.
-- Do not put Google client secrets in browser code or commit them.
-- Once the Google Cloud APIs are enabled, the next development phase will add a secure server-side OAuth flow and data layer.
-- The 15-minute refresh setting is a target cadence, not a guarantee of API freshness.
-- All visible sample/placeholder values are explicitly marked as demo data.
+## Deploy
+Upload the three files (`index.html`, `styles.css`, `app.js`) to the root of your GitHub repository. Enable GitHub Pages from Settings → Pages → Deploy from a branch → `main` → `/ (root)`.
+
+## Included
+- Responsive desktop/mobile dashboard
+- Command Centre, Shorts, Long-form, Unified Intelligence, Mission 100K
+- Task manager with local browser persistence
+- Achievement milestones
+- Text report export
+- Channel link and 15-minute refresh target display
+
+## Important: prototype limitations
+This is the frontend prototype, not the connected production system. Metrics are placeholders; no YouTube data is fetched. A production release still needs a secure backend, Google OAuth consent/configuration, YouTube Data API v3 and YouTube Analytics API integration, database, scheduled refresh jobs, and real benchmark data. OAuth secrets must never be placed in browser code.
