@@ -1,15 +1,27 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090b12"><title>VYRALX — Creator Command Centre</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <title>VYRALX — Creator Command Centre</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+
 <div class="app-shell">
+
   <aside class="sidebar" id="sidebar">
-    <div class="brand"><div class="brand-mark">V</div><div><b>VYRALX</b><small>CREATOR INTELLIGENCE</small></div></div>
+    <div class="brand">
+      <div class="brand-mark">V</div>
+      <div>
+        <b>VYRALX</b>
+        <small>CREATOR INTELLIGENCE</small>
+      </div>
+    </div>
+
     <div class="workspace-label">WORKSPACE</div>
+
     <nav id="nav">
       <button class="nav-item active" data-page="overview">◈ <span>Command Centre</span></button>
       <button class="nav-item" data-page="shorts">▣ <span>Shorts Intelligence</span></button>
@@ -20,37 +32,384 @@
       <button class="nav-item" data-page="achievements">✧ <span>Achievements</span></button>
       <button class="nav-item" data-page="reports">▧ <span>Reports & Exports</span></button>
     </nav>
-    <div class="sidebar-bottom"><div class="live-dot"></div><span>LOCAL PREVIEW MODE</span><small>Connect YouTube to activate live intelligence</small></div>
+
+    <div class="sidebar-bottom">
+      <div class="live-dot"></div>
+      <span>LOCAL PREVIEW MODE</span>
+      <small>Connect YouTube to activate live intelligence</small>
+    </div>
   </aside>
+
   <main class="main">
-    <header class="topbar"><button class="mobile-menu" id="menuBtn">☰</button><div><div class="eyebrow">RELATABLE ENOUGH / CREATOR OS</div><div class="page-heading" id="pageTitle">Command Centre</div></div><div class="top-actions"><span class="refresh">↻ 15 MIN TARGET</span><button class="avatar">RE</button></div></header>
+
+    <header class="topbar">
+      <button class="mobile-menu" id="menuBtn">☰</button>
+      <div>
+        <div class="eyebrow">RELATABLE ENOUGH / CREATOR OS</div>
+        <div class="page-heading" id="pageTitle">Command Centre</div>
+      </div>
+      <div class="top-actions">
+        <span class="refresh">↻ 15 MIN TARGET</span>
+        <button class="avatar">RE</button>
+      </div>
+    </header>
+
     <section class="content">
-      <div class="notice"><span>ⓘ</span><div><b>Prototype dashboard</b><small>Numbers shown are editable demo values, not fetched YouTube analytics. Connect secure YouTube OAuth + API backend before relying on predictions.</small></div></div>
+
+      <div class="notice">
+        <span>ⓘ</span>
+        <div>
+          <b>Prototype dashboard</b>
+          <small>Numbers shown are editable demo values, not fetched YouTube analytics. Connect secure YouTube OAuth + API backend before relying on predictions.</small>
+        </div>
+      </div>
+
+      <!-- COMMAND CENTRE -->
+
       <section class="page active" id="page-overview">
-        <div class="hero"><div><div class="eyebrow purple">YOUR NEXT LEVEL STARTS HERE</div><h1>Make every upload<br><span>count.</span></h1><p>One command centre for Shorts, long-form, daily execution and the 100K mission.</p><div class="hero-actions"><button class="primary" data-goto="tasks">View today's missions ↗</button><button class="secondary" data-goto="mission">Track 100K mission</button></div></div><div class="hero-orb"><div class="orb-inner">V<span>YRALX</span></div></div></div>
-        <div class="section-head"><div><div class="eyebrow">CHANNEL SNAPSHOT</div><h2>Performance overview</h2></div><span class="pill">DEMO DATA</span></div>
+
+        <div class="hero">
+          <div>
+            <div class="eyebrow purple">YOUR NEXT LEVEL STARTS HERE</div>
+            <h1>Make every upload<br><span>count.</span></h1>
+            <p>One command centre for Shorts, long-form, daily execution and the 100K mission.</p>
+            <div class="hero-actions">
+              <button class="primary" data-goto="tasks">View today's missions ↗</button>
+              <button class="secondary" data-goto="mission">Track 100K mission</button>
+            </div>
+          </div>
+
+          <div class="hero-orb">
+            <div class="orb-inner">V<span>YRALX</span></div>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">CHANNEL SNAPSHOT</div>
+            <h2>Performance overview</h2>
+          </div>
+          <span class="pill">DEMO DATA</span>
+        </div>
+
         <div class="stats-grid">
-          <article class="stat"><small>SUBSCRIBERS</small><strong>26</strong><span class="muted">Channel baseline</span></article>
-          <article class="stat"><small>MISSION TARGET</small><strong>100K</strong><span class="positive">By 31 Dec 2026</span></article>
-          <article class="stat"><small>CONTENT FORMATS</small><strong>02</strong><span class="muted">Shorts + long-form</span></article>
-          <article class="stat"><small>REFRESH TARGET</small><strong>15m</strong><span class="muted">Not guaranteed until backend</span></article>
+          <article class="stat">
+            <small>SUBSCRIBERS</small>
+            <strong>26</strong>
+            <span class="muted">Channel baseline</span>
+          </article>
+          <article class="stat">
+            <small>MISSION TARGET</small>
+            <strong>100K</strong>
+            <span class="positive">By 31 Dec 2026</span>
+          </article>
+          <article class="stat">
+            <small>CONTENT FORMATS</small>
+            <strong>02</strong>
+            <span class="muted">Shorts + long-form</span>
+          </article>
+          <article class="stat">
+            <small>REFRESH TARGET</small>
+            <strong>15m</strong>
+            <span class="muted">Not guaranteed until backend</span>
+          </article>
         </div>
+
         <div class="two-col">
-          <article class="panel"><div class="panel-head"><div><div class="eyebrow">EXECUTION</div><h3>Today's missions</h3></div><button class="text-btn" data-goto="tasks">All tasks →</button></div><div id="overviewTasks"></div></article>
-          <article class="panel"><div class="panel-head"><div><div class="eyebrow">MILESTONES</div><h3>Achievement progress</h3></div><button class="text-btn" data-goto="achievements">View all →</button></div><div class="progress-block"><div class="progress-label"><span>First 100 subscribers</span><b>26 / 100</b></div><div class="progress"><i style="width:26%"></i></div><div class="progress-label"><span>Mission 100K</span><b>26 / 100,000</b></div><div class="progress"><i style="width:2%"></i></div><p class="muted tiny">Progress is based on the saved demo baseline. Live sync is not connected.</p></div></article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="eyebrow">EXECUTION</div>
+                <h3>Today's missions</h3>
+              </div>
+              <button class="text-btn" data-goto="tasks">All tasks →</button>
+            </div>
+            <div id="overviewTasks"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="eyebrow">MILESTONES</div>
+                <h3>Achievement progress</h3>
+              </div>
+              <button class="text-btn" data-goto="achievements">View all →</button>
+            </div>
+
+            <div class="progress-block">
+              <div class="progress-label">
+                <span>First 100 subscribers</span>
+                <b>26 / 100</b>
+              </div>
+              <div class="progress"><i style="width:26%"></i></div>
+
+              <div class="progress-label">
+                <span>Mission 100K</span>
+                <b>26 / 100,000</b>
+              </div>
+              <div class="progress"><i style="width:2%"></i></div>
+
+              <p class="muted tiny">Progress is based on the saved demo baseline. Live sync is not connected.</p>
+            </div>
+          </article>
+
         </div>
-        <article class="panel"><div class="panel-head"><div><div class="eyebrow">AI MANAGER</div><h3>Today's operating principle</h3></div><span class="pill violet">PRIORITY</span></div><p class="manager-note">Improve the next upload using evidence from the previous one. Review the hook, audience retention and traffic source before deciding what to change. Do not treat a single early view count as a verdict.</p></article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">AI MANAGER</div>
+              <h3>Today's operating principle</h3>
+            </div>
+            <span class="pill violet">PRIORITY</span>
+          </div>
+          <p class="manager-note">Improve the next upload using evidence from the previous one. Review the hook, audience retention and traffic source before deciding what to change. Do not treat a single early view count as a verdict.</p>
+        </article>
+
       </section>
-      <section class="page" id="page-shorts"><div class="section-head"><div><div class="eyebrow">FORMAT INTELLIGENCE</div><h2>Shorts performance</h2><p class="muted">Evaluate each Short by its own age, reach, viewed-vs-swiped, retention and traffic mix.</p></div><span class="pill">SHORTS</span></div><div class="stats-grid"><article class="stat"><small>FORMAT</small><strong>Shorts</strong><span class="muted">Vertical videos</span></article><article class="stat"><small>KEY SIGNAL</small><strong>Stayed</strong><span class="muted">Viewed vs swiped</span></article><article class="stat"><small>RETENTION</small><strong>AVD</strong><span class="muted">Compare to duration</span></article><article class="stat"><small>DECISION</small><strong>Iterate</strong><span class="muted">Not panic-delete</span></article></div><article class="panel"><h3>Shorts review checklist</h3><div class="check-row">01 <span>Hook clarity in the first seconds</span><b>Review</b></div><div class="check-row">02 <span>Viewed vs swiped away</span><b>Review</b></div><div class="check-row">03 <span>Average view duration and loops</span><b>Review</b></div><div class="check-row">04 <span>Likes, comments, shares and subscribers gained</span><b>Review</b></div><div class="check-row">05 <span>Traffic source and time since publish</span><b>Review</b></div></article></section>
-      <section class="page" id="page-longform"><div class="section-head"><div><div class="eyebrow">FORMAT INTELLIGENCE</div><h2>Long-form performance</h2><p class="muted">Separate packaging problems from retention problems.</p></div><span class="pill">LONG-FORM</span></div><div class="stats-grid"><article class="stat"><small>DISCOVERY</small><strong>CTR</strong><span class="muted">Impressions to views</span></article><article class="stat"><small>WATCHING</small><strong>AVD</strong><span class="muted">Average view duration</span></article><article class="stat"><small>RETENTION</small><strong>Curve</strong><span class="muted">Drop-off moments</span></article><article class="stat"><small>REACH</small><strong>Browse</strong><span class="muted">Suggested + Browse</span></article></div><article class="panel"><h3>Long-form diagnostic order</h3><div class="check-row">01 <span>Impressions and traffic source</span><b>Reach</b></div><div class="check-row">02 <span>Thumbnail/title CTR by traffic source</span><b>Packaging</b></div><div class="check-row">03 <span>First 30-second retention</span><b>Opening</b></div><div class="check-row">04 <span>Audience retention dips and spikes</span><b>Story</b></div><div class="check-row">05 <span>End screen and subscriber conversion</span><b>Session</b></div></article></section>
-      <section class="page" id="page-unified"><div class="section-head"><div><div class="eyebrow">CROSS-FORMAT VIEW</div><h2>Unified channel intelligence</h2></div><span class="pill">SHORTS + LONG-FORM</span></div><article class="panel"><h3>How VYRALX should compare content</h3><p class="muted">A Short and a 5-minute video should not be judged by the same raw view or retention threshold. VYRALX should normalize by format, video age, traffic source and available sample size.</p><div class="check-row">Historical channel performance <b>Context</b></div><div class="check-row">Comparable videos and external benchmarks <b>Context</b></div><div class="check-row">Growth trajectory and early velocity <b>Trend</b></div><div class="check-row">Impressions, CTR, retention and engagement <b>Signals</b></div><div class="check-row">Confidence level + next actions <b>Decision</b></div></article></section>
-      <section class="page" id="page-mission"><div class="mission-card"><div class="eyebrow purple">THE MAIN QUEST</div><h1>MISSION <span>100K</span></h1><p>Relatable Enough · Target date: 31 December 2026</p><div class="mission-number">26 <small>/ 100,000 subscribers</small></div><div class="progress"><i style="width:0.026%"></i></div><p class="muted tiny">0.026% of the target · Baseline value; update after YouTube sync.</p></div><div class="stats-grid"><article class="stat"><small>CHANNEL</small><strong>Relatable Enough</strong><span class="muted">YouTube</span></article><article class="stat"><small>STRATEGY</small><strong>Consistency</strong><span class="muted">Shorts + long-form</span></article></div><article class="panel"><h3>Mission rules</h3><p class="muted">Track weekly subscriber change, views, returning viewers and upload execution. Forecasts must show assumptions and uncertainty; no system can guarantee virality or a subscriber target.</p><a class="external" href="https://www.youtube.com/@RelatableEnoughYt" target="_blank" rel="noreferrer">Open YouTube channel ↗</a></article></section>
-      <section class="page" id="page-tasks"><div class="section-head"><div><div class="eyebrow">DAILY EXECUTION</div><h2>Task manager</h2><p class="muted">Add missions, complete them and keep the streak moving.</p></div><span class="pill" id="taskCount">0 COMPLETE</span></div><form class="add-task" id="taskForm"><input id="taskInput" placeholder="Add a task or mission..." maxlength="90" required><select id="taskType"><option>Creation</option><option>Analytics</option><option>Publishing</option><option>Learning</option></select><button class="primary">+ Add task</button></form><div class="panel" id="taskList"></div></section>
-      <section class="page" id="page-achievements"><div class="section-head"><div><div class="eyebrow">MILESTONE SYSTEM</div><h2>Achievements</h2><p class="muted">Unlock milestones through measurable progress.</p></div></div><div class="achievement-grid"><article class="achievement"><div class="achievement-icon">✦</div><h3>First Upload</h3><p>Publish your first video.</p><span class="pill unlocked">FOUNDATION</span></article><article class="achievement"><div class="achievement-icon">↗</div><h3>First 100</h3><p>Reach 100 subscribers.</p><span class="pill">26 / 100</span></article><article class="achievement"><div class="achievement-icon">▣</div><h3>10 Uploads</h3><p>Build your publishing foundation.</p><span class="pill">TRACKING</span></article><article class="achievement"><div class="achievement-icon">◎</div><h3>1K Subscribers</h3><p>First major audience milestone.</p><span class="pill">LOCKED</span></article><article class="achievement"><div class="achievement-icon">⚡</div><h3>100K Mission</h3><p>Reach the year-end target.</p><span class="pill">LONG-TERM</span></article><article class="achievement"><div class="achievement-icon">♛</div><h3>Breakout Video</h3><p>Beat a format-adjusted benchmark.</p><span class="pill">DATA REQUIRED</span></article></div></section>
-      <section class="page" id="page-reports"><div class="section-head"><div><div class="eyebrow">YOUR DATA, YOUR RECORD</div><h2>Reports & exports</h2><p class="muted">Notion is for reports/exports only, not the core database.</p></div></div><article class="panel"><h3>Export workspace snapshot</h3><p class="muted">Download your task list and current VYRALX planning snapshot as a simple report.</p><button class="primary" id="exportBtn">Download report (.txt) ↓</button><p class="tiny muted" id="exportStatus"></p></article></section>
+
+      <!-- SHORTS INTELLIGENCE -->
+
+      <section class="page" id="page-shorts">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">FORMAT INTELLIGENCE</div>
+            <h2>Shorts performance</h2>
+            <p class="muted">Evaluate each Short by its own age, reach, viewed-vs-swiped, retention and traffic mix.</p>
+          </div>
+          <span class="pill">SHORTS</span>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat"><small>FORMAT</small><strong>Shorts</strong><span class="muted">Vertical videos</span></article>
+          <article class="stat"><small>KEY SIGNAL</small><strong>Stayed</strong><span class="muted">Viewed vs swiped</span></article>
+          <article class="stat"><small>RETENTION</small><strong>AVD</strong><span class="muted">Compare to duration</span></article>
+          <article class="stat"><small>DECISION</small><strong>Iterate</strong><span class="muted">Not panic-delete</span></article>
+        </div>
+
+        <article class="panel">
+          <h3>Shorts review checklist</h3>
+          <div class="check-row">01 <span>Hook clarity in the first seconds</span><b>Review</b></div>
+          <div class="check-row">02 <span>Viewed vs swiped away</span><b>Review</b></div>
+          <div class="check-row">03 <span>Average view duration and loops</span><b>Review</b></div>
+          <div class="check-row">04 <span>Likes, comments, shares and subscribers gained</span><b>Review</b></div>
+          <div class="check-row">05 <span>Traffic source and time since publish</span><b>Review</b></div>
+        </article>
+      </section>
+
+      <!-- LONG FORM INTELLIGENCE -->
+
+      <section class="page" id="page-longform">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">FORMAT INTELLIGENCE</div>
+            <h2>Long-form performance</h2>
+            <p class="muted">Separate packaging problems from retention problems.</p>
+          </div>
+          <span class="pill">LONG-FORM</span>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat"><small>DISCOVERY</small><strong>CTR</strong><span class="muted">Impressions to views</span></article>
+          <article class="stat"><small>WATCHING</small><strong>AVD</strong><span class="muted">Average view duration</span></article>
+          <article class="stat"><small>RETENTION</small><strong>Curve</strong><span class="muted">Drop-off moments</span></article>
+          <article class="stat"><small>REACH</small><strong>Browse</strong><span class="muted">Suggested + Browse</span></article>
+        </div>
+
+        <article class="panel">
+          <h3>Long-form diagnostic order</h3>
+          <div class="check-row">01 <span>Impressions and traffic source</span><b>Reach</b></div>
+          <div class="check-row">02 <span>Thumbnail/title CTR by traffic source</span><b>Packaging</b></div>
+          <div class="check-row">03 <span>First 30-second retention</span><b>Opening</b></div>
+          <div class="check-row">04 <span>Audience retention dips and spikes</span><b>Story</b></div>
+          <div class="check-row">05 <span>End screen and subscriber conversion</span><b>Session</b></div>
+        </article>
+      </section>
+
+      <!-- UNIFIED INTELLIGENCE -->
+
+      <section class="page" id="page-unified">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">CROSS-FORMAT VIEW</div>
+            <h2>Unified channel intelligence</h2>
+          </div>
+          <span class="pill">SHORTS + LONG-FORM</span>
+        </div>
+
+        <article class="panel">
+          <h3>How VYRALX should compare content</h3>
+          <p class="muted">A Short and a 5-minute video should not be judged by the same raw view or retention threshold. VYRALX should normalize by format, video age, traffic source and available sample size.</p>
+          <div class="check-row">Historical channel performance <b>Context</b></div>
+          <div class="check-row">Comparable videos and external benchmarks <b>Context</b></div>
+          <div class="check-row">Growth trajectory and early velocity <b>Trend</b></div>
+          <div class="check-row">Impressions, CTR, retention and engagement <b>Signals</b></div>
+          <div class="check-row">Confidence level + next actions <b>Decision</b></div>
+        </article>
+      </section>
+
+      <!-- MISSION 100K -->
+
+      <section class="page" id="page-mission">
+
+        <div class="mission-card">
+          <div class="eyebrow purple">THE MAIN QUEST</div>
+          <h1>MISSION <span>100K</span></h1>
+
+          <p>Relatable Enough · Target date: 31 December 2026</p>
+
+          <div class="mission-number">
+            26 <small>/ 100,000 subscribers</small>
+          </div>
+
+          <!-- MISSION COUNTDOWN -->
+          <div class="countdown-box">
+            <div class="eyebrow purple">TIME REMAINING</div>
+            <div class="countdown-timer" id="missionCountdown">Calculating...</div>
+            <div class="countdown-label">UNTIL 31 DECEMBER 2026</div>
+          </div>
+
+          <div class="progress">
+            <i style="width:0.026%"></i>
+          </div>
+
+          <p class="muted tiny">0.026% of the target · Baseline value; update after YouTube sync.</p>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat">
+            <small>CHANNEL</small>
+            <strong>Relatable Enough</strong>
+            <span class="muted">YouTube</span>
+          </article>
+          <article class="stat">
+            <small>STRATEGY</small>
+            <strong>Consistency</strong>
+            <span class="muted">Shorts + long-form</span>
+          </article>
+        </div>
+
+        <article class="panel">
+          <h3>Mission rules</h3>
+          <p class="muted">Track weekly subscriber change, views, returning viewers and upload execution. Forecasts must show assumptions and uncertainty; no system can guarantee virality or a subscriber target.</p>
+          <a class="external" href="https://www.youtube.com/@RelatableEnoughYt" target="_blank" rel="noreferrer">Open YouTube channel ↗</a>
+        </article>
+
+      </section>
+
+      <!-- TASK MANAGER -->
+
+      <section class="page" id="page-tasks">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">DAILY EXECUTION</div>
+            <h2>Task manager</h2>
+            <p class="muted">Add missions, complete them and keep the streak moving.</p>
+          </div>
+          <span class="pill" id="taskCount">0 COMPLETE</span>
+        </div>
+
+        <form class="add-task" id="taskForm">
+          <input id="taskInput" placeholder="Add a task or mission..." maxlength="90" required>
+          <select id="taskType">
+            <option>Creation</option>
+            <option>Analytics</option>
+            <option>Publishing</option>
+            <option>Learning</option>
+          </select>
+          <button class="primary">+ Add task</button>
+        </form>
+
+        <div class="panel" id="taskList"></div>
+      </section>
+
+      <!-- ACHIEVEMENTS -->
+
+      <section class="page" id="page-achievements">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">MILESTONE SYSTEM</div>
+            <h2>Achievements</h2>
+            <p class="muted">Unlock milestones through measurable progress.</p>
+          </div>
+        </div>
+
+        <div class="achievement-grid">
+          <article class="achievement">
+            <div class="achievement-icon">✦</div>
+            <h3>First Upload</h3>
+            <p>Publish your first video.</p>
+            <span class="pill unlocked">FOUNDATION</span>
+          </article>
+
+          <article class="achievement">
+            <div class="achievement-icon">↗</div>
+            <h3>First 100</h3>
+            <p>Reach 100 subscribers.</p>
+            <span class="pill">26 / 100</span>
+          </article>
+
+          <article class="achievement">
+            <div class="achievement-icon">▣</div>
+            <h3>10 Uploads</h3>
+            <p>Build your publishing foundation.</p>
+            <span class="pill">TRACKING</span>
+          </article>
+
+          <article class="achievement">
+            <div class="achievement-icon">◎</div>
+            <h3>1K Subscribers</h3>
+            <p>First major audience milestone.</p>
+            <span class="pill">LOCKED</span>
+          </article>
+
+          <article class="achievement">
+            <div class="achievement-icon">⚡</div>
+            <h3>100K Mission</h3>
+            <p>Reach the year-end target.</p>
+            <span class="pill">LONG-TERM</span>
+          </article>
+
+          <article class="achievement">
+            <div class="achievement-icon">♛</div>
+            <h3>Breakout Video</h3>
+            <p>Beat a format-adjusted benchmark.</p>
+            <span class="pill">DATA REQUIRED</span>
+          </article>
+        </div>
+      </section>
+
+      <!-- REPORTS -->
+
+      <section class="page" id="page-reports">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">YOUR DATA, YOUR RECORD</div>
+            <h2>Reports & exports</h2>
+            <p class="muted">Notion is for reports/exports only, not the core database.</p>
+          </div>
+        </div>
+
+        <article class="panel">
+          <h3>Export workspace snapshot</h3>
+          <p class="muted">Download your task list and current VYRALX planning snapshot as a simple report.</p>
+          <button class="primary" id="exportBtn">Download report (.txt) ↓</button>
+          <p class="tiny muted" id="exportStatus"></p>
+        </article>
+      </section>
+
     </section>
-    <footer>VYRALX <span>BUILD WITH DATA. CREATE WITH INTENT.</span></footer>
+
+    <footer>
+      VYRALX
+      <span>BUILD WITH DATA. CREATE WITH INTENT.</span>
+    </footer>
+
   </main>
 </div>
+
 <script src="app.js"></script>
-</body></html>
+</body>
+  </html>
+  
