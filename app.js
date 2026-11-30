@@ -826,6 +826,7 @@ async function loadMissionData() {
       newlyAchieved.forEach(milestone => {
         milestone.achieved_at = achievedAt;
       });
+        queueAchievementNotifications(newlyAchieved);
     }
   }
     
