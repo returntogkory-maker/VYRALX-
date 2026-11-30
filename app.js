@@ -988,6 +988,7 @@ async function initializeAuth() {
 
 function startMissionCountdown() {
   const display = $("#missionCountdown");
+    alert("Countdown function started");
   if (!display) return;
 
   const targetTime = new Date(
