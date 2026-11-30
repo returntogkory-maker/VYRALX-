@@ -1134,3 +1134,9 @@ if (exportBtn) {
 renderTasks();
 startMissionCountdown();
 initializeAuth();
+queueAchievementNotifications([
+  {
+    title: "TEST ACHIEVEMENT",
+    target_subscribers: 100
+  }
+]);
