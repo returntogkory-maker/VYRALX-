@@ -701,6 +701,60 @@ function createRecoveryScreen() {
 // 7. AUTHENTICATION INITIALIZATION
 // =====================================
 
+// =====================================
+// VYRALX — ACHIEVEMENT NOTIFICATION
+// =====================================
+
+let achievementQueue = [];
+let achievementPopupOpen = false;
+
+function showNextAchievement() {
+  if (achievementPopupOpen || achievementQueue.length === 0) {
+    return;
+  }
+
+  const overlay = $("#achievementOverlay");
+  const title = $("#achievementTitle");
+  const description = $("#achievementDescription");
+
+  if (!overlay || !title || !description) {
+    return;
+  }
+
+  const milestone = achievementQueue.shift();
+
+  title.textContent = milestone.title + " UNLOCKED";
+
+  description.textContent =
+    Number(milestone.target_subscribers).toLocaleString("en-IN") +
+    " subscribers reached. A new level has been achieved!";
+
+  overlay.hidden = false;
+  achievementPopupOpen = true;
+}
+
+function queueAchievementNotifications(milestones) {
+  if (!milestones || milestones.length === 0) return;
+
+  achievementQueue.push(...milestones);
+  showNextAchievement();
+}
+
+const closeAchievement = $("#closeAchievement");
+
+if (closeAchievement) {
+  closeAchievement.addEventListener("click", () => {
+    const overlay = $("#achievementOverlay");
+
+    if (overlay) {
+      overlay.hidden = true;
+    }
+
+    achievementPopupOpen = false;
+    showNextAchievement();
+  });
+}
+
 async function loadMissionData() {
   if (!currentUser || !db) return;
 
