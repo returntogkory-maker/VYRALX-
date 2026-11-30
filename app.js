@@ -988,13 +988,7 @@ async function initializeAuth() {
 
 function startMissionCountdown() {
   const display = $("#missionCountdown");
-    if (!display) {
-  alert("Countdown element NOT found");
-  return;
-}
-
-display.textContent = "DISPLAY FOUND";
-    alert("Countdown function started");
+    
   if (!display) return;
 
   const targetTime = new Date(
@@ -1082,7 +1076,6 @@ if (exportBtn) {
 // =====================================
 // 10. START VYRALX
 // =====================================
-alert("LATEST APP.JS LOADED");
 renderTasks();
 startMissionCountdown();
 initializeAuth();
