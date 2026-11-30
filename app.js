@@ -1,4 +1,31 @@
+
 const $ = (selector) => document.querySelector(selector);
+
+// =====================================
+// 1. SUPABASE CONNECTION
+// =====================================
+
+const SUPABASE_URL = "https://icdntwwdcmbnwwbhoobr.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = sb_publishable_YWkwmyygghzUAlNwVoacRw_YNVZeV4J
+
+let db = null;
+let currentUser = null;
+let tasks = [];
+let countdownInterval = null;
+
+if (
+  window.supabase &&
+  SUPABASE_PUBLISHABLE_KEY !== "PASTE_YOUR_PUBLISHABLE_KEY_HERE"
+) {
+  db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
+}
+
+// =====================================
+// 2. PAGE NAVIGATION
+// =====================================
 
 const pages = {
   overview: "Overview",
@@ -11,46 +38,33 @@ const pages = {
   reports: "Reports & Export"
 };
 
-const defaultTasks = [
-  { id: 1, title: "Plan next YouTube Short", type: "Shorts", done: false },
-  { id: 2, title: "Work on long-form video", type: "Long-form", done: false },
-  { id: 3, title: "Review channel performance", type: "Channel", done: false }
-];
-
-let tasks;
-
-try {
-  const savedTasks = JSON.parse(localStorage.getItem("vx_tasks"));
-  tasks = Array.isArray(savedTasks) ? savedTasks : defaultTasks;
-} catch {
-  tasks = defaultTasks;
-}
-
-function save() {
-  localStorage.setItem("vx_tasks", JSON.stringify(tasks));
-  renderTasks();
-}
-
 function go(page) {
   if (!pages[page]) return;
 
   document.querySelectorAll(".page").forEach(section => {
-    section.classList.toggle("active", section.id === `page-${page}`);
+    section.classList.toggle(
+      "active",
+      section.id === `page-${page}`
+    );
   });
 
   document.querySelectorAll("[data-page]").forEach(button => {
-    button.classList.toggle("active", button.dataset.page === page);
+    button.classList.toggle(
+      "active",
+      button.dataset.page === page
+    );
   });
 
   const title = $("#pageTitle");
   if (title) title.textContent = pages[page];
 
-  const sidebar = $(".sidebar");
-  if (sidebar) sidebar.classList.remove("open");
+  $(".sidebar")?.classList.remove("open");
 }
 
 document.querySelectorAll("[data-page]").forEach(button => {
-  button.addEventListener("click", () => go(button.dataset.page));
+  button.addEventListener("click", () => {
+    go(button.dataset.page);
+  });
 });
 
 document.addEventListener("click", event => {
@@ -59,11 +73,16 @@ document.addEventListener("click", event => {
 });
 
 const menuBtn = $("#menuBtn");
+
 if (menuBtn) {
   menuBtn.addEventListener("click", () => {
     $(".sidebar")?.classList.toggle("open");
   });
 }
+
+// =====================================
+// 3. SECURITY / HTML ESCAPING
+// =====================================
 
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, character => ({
@@ -75,10 +94,236 @@ function escapeHTML(value) {
   })[character]);
 }
 
+// =====================================
+// 4. LOGIN SCREEN
+// =====================================
+
+function createAuthScreen() {
+  if ($("#vxAuthOverlay")) return;
+
+  const overlay = document.createElement("div");
+  overlay.id = "vxAuthOverlay";
+
+  overlay.innerHTML = `
+    <style>
+      #vxAuthOverlay {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        background: rgba(5, 7, 18, 0.97);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        font-family: Arial, sans-serif;
+      }
+
+      #vxAuthOverlay .vx-auth-card {
+        width: 100%;
+        max-width: 390px;
+        padding: 30px 24px;
+        border: 1px solid rgba(151, 110, 255, 0.35);
+        border-radius: 18px;
+        background: #111326;
+        color: white;
+        box-shadow: 0 15px 60px rgba(0,0,0,.4);
+      }
+
+      #vxAuthOverlay .vx-auth-brand {
+        font-size: 28px;
+        font-weight: 900;
+        letter-spacing: 3px;
+        color: #a98aff;
+        margin-bottom: 8px;
+      }
+
+      #vxAuthOverlay .vx-auth-subtitle {
+        color: #a6a8bd;
+        font-size: 13px;
+        margin-bottom: 26px;
+      }
+
+      #vxAuthOverlay label {
+        display: block;
+        font-size: 12px;
+        color: #c4c5d6;
+        margin: 15px 0 7px;
+      }
+
+      #vxAuthOverlay input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 13px;
+        border-radius: 9px;
+        border: 1px solid #343650;
+        background: #090b19;
+        color: white;
+        outline: none;
+        font-size: 14px;
+      }
+
+      #vxAuthOverlay input:focus {
+        border-color: #9874ff;
+      }
+
+      #vxAuthOverlay button {
+        width: 100%;
+        margin-top: 22px;
+        padding: 14px;
+        border: 0;
+        border-radius: 9px;
+        background: #8865ed;
+        color: white;
+        font-weight: 800;
+        font-size: 14px;
+        cursor: pointer;
+      }
+
+      #vxAuthOverlay button:disabled {
+        opacity: .6;
+        cursor: wait;
+      }
+
+      #vxAuthMessage {
+        margin-top: 14px;
+        min-height: 18px;
+        color: #ffb5b5;
+        font-size: 12px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+      }
+
+      #vxLogoutButton {
+        position: fixed;
+        z-index: 1000;
+        top: 12px;
+        right: 12px;
+        padding: 9px 13px;
+        border: 1px solid #51466f;
+        border-radius: 8px;
+        background: #17152a;
+        color: white;
+        font-size: 12px;
+        cursor: pointer;
+      }
+    </style>
+
+    <div class="vx-auth-card">
+      <div class="vx-auth-brand">VYRALX</div>
+      <div class="vx-auth-subtitle">
+        CREATOR COMMAND CENTRE · SECURE LOGIN
+      </div>
+
+      <form id="vxLoginForm">
+        <label for="vxEmail">EMAIL ADDRESS</label>
+        <input
+          id="vxEmail"
+          type="email"
+          autocomplete="username"
+          placeholder="Enter your email"
+          required
+        >
+
+        <label for="vxPassword">PASSWORD</label>
+        <input
+          id="vxPassword"
+          type="password"
+          autocomplete="current-password"
+          placeholder="Enter your password"
+          required
+        >
+
+        <button id="vxLoginButton" type="submit">
+          LOGIN TO VYRALX
+        </button>
+
+        <div id="vxAuthMessage" role="status"></div>
+      </form>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  $("#vxLoginForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const email = $("#vxEmail").value.trim();
+    const password = $("#vxPassword").value;
+    const button = $("#vxLoginButton");
+    const message = $("#vxAuthMessage");
+
+    button.disabled = true;
+    button.textContent = "SIGNING IN...";
+    message.textContent = "";
+
+    const { error } = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) {
+      message.textContent = error.message;
+      button.disabled = false;
+      button.textContent = "LOGIN TO VYRALX";
+    }
+  });
+}
+
+function showLogin() {
+  $("#vxLogoutButton")?.remove();
+  createAuthScreen();
+}
+
+function showWorkspace() {
+  $("#vxAuthOverlay")?.remove();
+
+  if ($("#vxLogoutButton")) return;
+
+  const button = document.createElement("button");
+  button.id = "vxLogoutButton";
+  button.type = "button";
+  button.textContent = "LOG OUT";
+
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    button.textContent = "LOGGING OUT...";
+
+    const { error } = await db.auth.signOut();
+
+    if (error) {
+      alert("Logout failed: " + error.message);
+      button.disabled = false;
+      button.textContent = "LOG OUT";
+    }
+  });
+
+  document.body.appendChild(button);
+}
+
+// =====================================
+// 5. TASK MANAGER - DATABASE
+// =====================================
+
+const defaultTasks = [
+  {
+    title: "Plan next YouTube Short",
+    task_type: "Shorts"
+  },
+  {
+    title: "Work on long-form video",
+    task_type: "Long-form"
+  },
+  {
+    title: "Review channel performance",
+    task_type: "Channel"
+  }
+];
+
 function renderTasks() {
-  const completed = tasks.filter(task => task.done).length;
+  const completed = tasks.filter(task => task.is_completed).length;
 
   const count = $("#taskCount");
+
   if (count) {
     count.textContent = `${completed} / ${tasks.length} COMPLETE`;
   }
@@ -89,10 +334,23 @@ function renderTasks() {
     list.innerHTML = tasks.length
       ? tasks.map(task => `
         <div class="task-item">
-          <input type="checkbox" data-task-check="${task.id}" ${task.done ? "checked" : ""}>
-          <span class="${task.done ? "done" : ""}">${escapeHTML(task.title)}</span>
-          <small>${escapeHTML(task.type)}</small>
-          <button type="button" data-task-delete="${task.id}" aria-label="Delete task">✕</button>
+          <input
+            type="checkbox"
+            data-task-check="${escapeHTML(task.id)}"
+            ${task.is_completed ? "checked" : ""}
+          >
+
+          <span class="${task.is_completed ? "done" : ""}">
+            ${escapeHTML(task.title)}
+          </span>
+
+          <small>${escapeHTML(task.task_type || "General")}</small>
+
+          <button
+            type="button"
+            data-task-delete="${escapeHTML(task.id)}"
+            aria-label="Delete task"
+          >✕</button>
         </div>
       `).join("")
       : '<p class="no-tasks">No tasks yet. Add your first task above.</p>';
@@ -101,80 +359,257 @@ function renderTasks() {
   const preview = $("#overviewTasks");
 
   if (preview) {
-    const pending = tasks.filter(task => !task.done).slice(0, 4);
+    const pending = tasks
+      .filter(task => !task.is_completed)
+      .slice(0, 4);
 
     preview.innerHTML = pending.length
       ? pending.map(task => `
         <div class="task-preview">
-          <input type="checkbox" data-task-check="${task.id}">
+          <input
+            type="checkbox"
+            data-task-check="${escapeHTML(task.id)}"
+          >
           <span>${escapeHTML(task.title)}</span>
-          <small>${escapeHTML(task.type)}</small>
+          <small>${escapeHTML(task.task_type || "General")}</small>
         </div>
       `).join("")
       : '<p class="no-tasks">All caught up. Great work!</p>';
   }
 }
 
+async function loadTasks() {
+  if (!currentUser) return;
+
+  const { data, error } = await db
+    .from("vx_tasks")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Task loading error:", error);
+    alert("Could not load tasks: " + error.message);
+    return;
+  }
+
+  tasks = data || [];
+
+  if (tasks.length === 0) {
+    const initialTasks = defaultTasks.map(task => ({
+      ...task,
+      user_id: currentUser.id
+    }));
+
+    const { data: inserted, error: insertError } = await db
+      .from("vx_tasks")
+      .insert(initialTasks)
+      .select();
+
+    if (insertError) {
+      console.error("Default task creation error:", insertError);
+    } else {
+      tasks = inserted || [];
+    }
+  }
+
+  renderTasks();
+}
+
 const taskForm = $("#taskForm");
 
 if (taskForm) {
-  taskForm.addEventListener("submit", event => {
+  taskForm.addEventListener("submit", async event => {
     event.preventDefault();
+
+    if (!currentUser) {
+      alert("Please log in first.");
+      return;
+    }
 
     const input = $("#taskInput");
     const type = $("#taskType");
-
     const title = input?.value.trim();
+
     if (!title) return;
 
-    tasks.unshift({
-      id: Date.now(),
-      title,
-      type: type?.value || "General",
-      done: false
-    });
+    const submitButton = taskForm.querySelector(
+      'button[type="submit"], button:not([type])'
+    );
 
+    if (submitButton) submitButton.disabled = true;
+
+    const { data, error } = await db
+      .from("vx_tasks")
+      .insert({
+        user_id: currentUser.id,
+        title,
+        task_type: type?.value || "General",
+        is_completed: false
+      })
+      .select()
+      .single();
+
+    if (submitButton) submitButton.disabled = false;
+
+    if (error) {
+      alert("Could not save task: " + error.message);
+      return;
+    }
+
+    tasks.unshift(data);
     input.value = "";
-    save();
+    renderTasks();
   });
 }
 
-document.addEventListener("change", event => {
+document.addEventListener("change", async event => {
   const checkbox = event.target.closest("[data-task-check]");
   if (!checkbox) return;
 
-  const id = Number(checkbox.dataset.taskCheck);
-  const task = tasks.find(item => item.id === id);
+  if (!currentUser) return;
 
-  if (task) {
-    task.done = checkbox.checked;
-    save();
+  const id = checkbox.dataset.taskCheck;
+  const isCompleted = checkbox.checked;
+
+  const task = tasks.find(item => item.id === id);
+  if (!task) return;
+
+  checkbox.disabled = true;
+
+  const { error } = await db
+    .from("vx_tasks")
+    .update({ is_completed: isCompleted })
+    .eq("id", id)
+    .eq("user_id", currentUser.id);
+
+  checkbox.disabled = false;
+
+  if (error) {
+    alert("Could not update task: " + error.message);
+    checkbox.checked = !isCompleted;
+    return;
   }
+
+  task.is_completed = isCompleted;
+  renderTasks();
 });
 
-document.addEventListener("click", event => {
+document.addEventListener("click", async event => {
   const deleteButton = event.target.closest("[data-task-delete]");
   if (!deleteButton) return;
 
-  const id = Number(deleteButton.dataset.taskDelete);
+  if (!currentUser) return;
+
+  const id = deleteButton.dataset.taskDelete;
+
+  if (!confirm("Delete this task?")) return;
+
+  deleteButton.disabled = true;
+
+  const { error } = await db
+    .from("vx_tasks")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", currentUser.id);
+
+  if (error) {
+    alert("Could not delete task: " + error.message);
+    deleteButton.disabled = false;
+    return;
+  }
+
   tasks = tasks.filter(task => task.id !== id);
-  save();
+  renderTasks();
 });
+
+// =====================================
+// 6. AUTHENTICATION INITIALIZATION
+// =====================================
+
+let activeUserId = null;
+
+async function applySession(session) {
+  const user = session?.user || null;
+
+  if (!user) {
+    activeUserId = null;
+    currentUser = null;
+    tasks = [];
+    renderTasks();
+    showLogin();
+    return;
+  }
+
+  if (activeUserId === user.id) return;
+
+  activeUserId = user.id;
+  currentUser = user;
+
+  showWorkspace();
+  await loadTasks();
+}
+
+async function initializeAuth() {
+  if (!window.supabase) {
+    alert("Supabase library not found. Check the script in index.html.");
+    return;
+  }
+
+  if (!db) {
+    alert("Publishable key missing. Add your Supabase Publishable Key in app.js.");
+    return;
+  }
+
+  showLogin();
+
+  db.auth.onAuthStateChange((event, session) => {
+    queueMicrotask(() => {
+      applySession(session);
+    });
+  });
+
+  const { data, error } = await db.auth.getSession();
+
+  if (error) {
+    console.error("Session error:", error);
+    showLogin();
+    return;
+  }
+
+  await applySession(data.session);
+}
+
+// =====================================
+// 7. MISSION 100K COUNTDOWN
+// =====================================
 
 function startMissionCountdown() {
   const display = $("#missionCountdown");
   if (!display) return;
 
-  // Midnight after 31 December 2026, Indian Standard Time.
-  const targetTime = new Date("2027-01-01T00:00:00+05:30").getTime();
+  const targetTime = new Date(
+    "2027-01-01T00:00:00+05:30"
+  ).getTime();
 
   function updateCountdown() {
     const remaining = Math.max(0, targetTime - Date.now());
 
-    const days = Math.floor(remaining / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((remaining / (1000 * 60 * 60)) % 24);
-    const minutes = Math.floor((remaining / (1000 * 60)) % 60);
-    const seconds = Math.floor((remaining / 1000) % 60);
+    const days = Math.floor(
+      remaining / (1000 * 60 * 60 * 24)
+    );
+
+    const hours = Math.floor(
+      (remaining / (1000 * 60 * 60)) % 24
+    );
+
+    const minutes = Math.floor(
+      (remaining / (1000 * 60)) % 60
+    );
+
+    const seconds = Math.floor(
+      (remaining / 1000) % 60
+    );
 
     display.textContent =
       `${days} DAYS  ${String(hours).padStart(2, "0")} HOURS  ` +
@@ -183,13 +618,19 @@ function startMissionCountdown() {
 
     if (remaining <= 0) {
       clearInterval(countdownInterval);
-      display.textContent = "0 DAYS  00 HOURS  00 MINUTES  00 SECONDS";
+      display.textContent =
+        "0 DAYS  00 HOURS  00 MINUTES  00 SECONDS";
     }
   }
 
   updateCountdown();
-  const countdownInterval = setInterval(updateCountdown, 1000);
+
+  countdownInterval = setInterval(updateCountdown, 1000);
 }
+
+// =====================================
+// 8. REPORT EXPORT
+// =====================================
 
 const exportBtn = $("#exportBtn");
 
@@ -201,16 +642,21 @@ if (exportBtn) {
       `Generated: ${new Date().toLocaleString("en-IN")}`,
       "",
       ...tasks.map(task =>
-        `${task.done ? "[x]" : "[ ]"} ${task.title} — ${task.type}`
+        `${task.is_completed ? "[x]" : "[ ]"} ${task.title} — ${task.task_type || "General"}`
       )
     ].join("\n");
 
-    const blob = new Blob([report], { type: "text/plain;charset=utf-8" });
+    const blob = new Blob(
+      [report],
+      { type: "text/plain;charset=utf-8" }
+    );
+
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
 
     link.href = url;
     link.download = "VYRALX-report.txt";
+
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -218,10 +664,18 @@ if (exportBtn) {
     URL.revokeObjectURL(url);
 
     const status = $("#exportStatus");
-    if (status) status.textContent = "Report exported successfully.";
+
+    if (status) {
+      status.textContent = "Report exported successfully.";
+    }
   });
 }
 
+// =====================================
+// 9. START VYRALX
+// =====================================
+
 renderTasks();
 startMissionCountdown();
-    
+initializeAuth();
+                          
