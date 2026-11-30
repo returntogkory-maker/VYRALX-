@@ -136,4 +136,107 @@ footer span{display:block;float:none;margin-top:7px}
 .countdown-box{padding:17px}
 .countdown-timer{font-size:18px;letter-spacing:0}
       }
-               
+
+/* =====================================
+   VYRALX 2.0 — MISSION CONTROL
+===================================== */
+
+.ultimate-mission {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  background:
+    radial-gradient(circle at 90% 10%, rgba(124, 58, 237, 0.18), transparent 38%),
+    linear-gradient(135deg, #151326, #0c0e18);
+  margin-bottom: 22px;
+}
+
+.ultimate-mission h1 {
+  font-size: clamp(28px, 5vw, 42px);
+  margin: 12px 0;
+}
+
+.ultimate-mission h1 span,
+.current-mission h2 span {
+  color: #a78bfa;
+}
+
+.ultimate-mission .mission-number {
+  margin: 28px 0 20px;
+  font-size: clamp(30px, 6vw, 46px);
+  font-weight: 800;
+}
+
+.ultimate-mission .mission-number small {
+  font-size: 13px;
+  color: #a1a1aa;
+  font-weight: 500;
+}
+
+.current-mission {
+  margin-bottom: 22px;
+  border: 1px solid rgba(139, 92, 246, 0.25);
+}
+
+.current-mission h2 {
+  font-size: 28px;
+  margin: 12px 0;
+}
+
+.current-mission .mission-number {
+  margin: 22px 0;
+}
+
+.milestone-panel {
+  margin-top: 24px;
+}
+
+.milestone-panel h2 {
+  margin: 10px 0;
+}
+
+.milestone-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.milestone-item {
+  position: relative;
+  padding: 17px;
+  border: 1px solid rgba(148, 163, 184, 0.13);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.025);
+  display: grid;
+  gap: 5px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.milestone-item:hover {
+  border-color: rgba(167, 139, 250, 0.55);
+  background: rgba(139, 92, 246, 0.07);
+}
+
+.milestone-item span {
+  color: #a78bfa;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.milestone-item strong {
+  font-size: 15px;
+  color: #f4f4f5;
+}
+
+.milestone-item small {
+  color: #9295a5;
+  font-size: 12px;
+}
+
+@media (min-width: 700px) {
+  .milestone-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+      }
+
