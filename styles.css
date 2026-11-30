@@ -272,3 +272,29 @@ footer span{display:block;float:none;margin-top:7px}
   transition: all 0.25s ease;
 }
 
+/* VYRALX — MILESTONE PROGRESS BARS */
+
+.milestone-progress {
+  width: 100%;
+  height: 6px;
+  margin: 8px 0 5px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: rgba(148, 163, 184, 0.14);
+}
+
+.milestone-progress i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #6366f1, #38bdf8);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+  transition: width 0.5s ease;
+}
+
+.milestone-item.achieved .milestone-progress i {
+  background: linear-gradient(90deg, #0ea5e9, #67e8f9);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+}
+
