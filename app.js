@@ -6,7 +6,7 @@ const $ = (selector) => document.querySelector(selector);
 // =====================================
 
 const SUPABASE_URL = "https://icdntwwdcmbnwwbhoobr.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = sb_publishable_YWkwmyygghzUAlNwVoacRw_YNVZeV4J
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_YWkwmyygghzUAlNwVoacRw_YNVZeV4"
 
 let db = null;
 let currentUser = null;
