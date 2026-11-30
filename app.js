@@ -1082,7 +1082,7 @@ if (exportBtn) {
 // =====================================
 // 10. START VYRALX
 // =====================================
-
+alert("LATEST APP.JS LOADED");
 renderTasks();
 startMissionCountdown();
 initializeAuth();
