@@ -701,6 +701,134 @@ function createRecoveryScreen() {
 // 7. AUTHENTICATION INITIALIZATION
 // =====================================
 
+async function loadMissionData() {
+  if (!currentUser || !db) return;
+
+  const userId = currentUser.id;
+
+  // 1. Load missions
+  const { data: missions, error: missionError } = await db
+    .from("vx_missions")
+    .select("*")
+    .eq("user_id", userId);
+
+  if (missionError) {
+    console.error("Mission loading error:", missionError);
+    alert("Could not load missions: " + missionError.message);
+    return;
+  }
+
+  // 2. Load latest subscriber count
+  const { data: snapshot, error: snapshotError } = await db
+    .from("vx_subscriber_snapshots")
+    .select("subscriber_count, recorded_at")
+    .eq("user_id", userId)
+    .order("recorded_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (snapshotError) {
+    console.error("Subscriber loading error:", snapshotError);
+    alert("Could not load subscriber count: " + snapshotError.message);
+    return;
+  }
+
+  const subscribers = Number(snapshot?.subscriber_count || 0);
+
+  // 3. Load milestones
+  const { data: milestones, error: milestoneError } = await db
+    .from("vx_milestones")
+    .select("*")
+    .eq("user_id", userId)
+    .order("target_subscribers", { ascending: true });
+
+  if (milestoneError) {
+    console.error("Milestone loading error:", milestoneError);
+    alert("Could not load milestones: " + milestoneError.message);
+    return;
+  }
+
+  // 4. Find both missions
+  const mainMission = missions.find(
+    mission => mission.mission_type === "main"
+  );
+
+  const currentMission = missions.find(
+    mission => mission.mission_type === "current"
+  );
+
+  // 5. Update subscriber displays
+  const mainCount = $("#mainMissionSubscribers");
+  const currentCount = $("#missionSubscribers");
+
+  if (mainCount) {
+    mainCount.textContent = subscribers.toLocaleString("en-IN");
+  }
+
+  if (currentCount) {
+    currentCount.textContent = subscribers.toLocaleString("en-IN");
+  }
+
+  // 6. Calculate progress
+  if (mainMission) {
+    const progress = Math.min(
+      100,
+      (subscribers / Number(mainMission.target_subscribers)) * 100
+    );
+
+    const bar = $("#mainMissionProgress");
+
+    if (bar) {
+      bar.style.width = `${progress}%`;
+    }
+  }
+
+  if (currentMission) {
+    const progress = Math.min(
+      100,
+      (subscribers / Number(currentMission.target_subscribers)) * 100
+    );
+
+    const bar = $("#currentMissionProgress");
+
+    if (bar) {
+      bar.style.width = `${progress}%`;
+    }
+  }
+
+  // 7. Update milestone levels
+  const milestoneList = $("#milestoneList");
+
+  if (milestoneList) {
+    milestoneList.innerHTML = milestones.map((milestone, index) => {
+      const achieved =
+        subscribers >= Number(milestone.target_subscribers);
+
+      return `
+        <div class="milestone-item ${achieved ? "achieved" : ""}"
+             data-target="${Number(milestone.target_subscribers)}">
+
+          <span>LEVEL ${String(index + 1).padStart(2, "0")}</span>
+
+          <strong>${escapeHTML(milestone.title)}</strong>
+
+          <small>
+            ${Number(milestone.target_subscribers).toLocaleString("en-IN")}
+            subscribers · ${achieved ? "ACHIEVED" : "LOCKED"}
+          </small>
+
+        </div>
+      `;
+    }).join("");
+  }
+
+  console.log("VYRALX mission data loaded:", {
+    subscribers,
+    missions,
+    milestones
+  });
+                            }
+
 async function applySession(session) {
   const user = session?.user || null;
 
