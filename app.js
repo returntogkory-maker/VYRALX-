@@ -522,7 +522,116 @@ document.addEventListener("click", async event => {
   tasks = tasks.filter(task => task.id !== id);
   renderTasks();
 });
+// =====================================
+// PASSWORD RECOVERY SCREEN
+// =====================================
 
+function createRecoveryScreen() {
+  $("#vxAuthOverlay")?.remove();
+  $("#vxRecoveryOverlay")?.remove();
+
+  const overlay = document.createElement("div");
+  overlay.id = "vxRecoveryOverlay";
+
+  overlay.innerHTML = `
+    <div style="
+      position:fixed;
+      inset:0;
+      z-index:100000;
+      background:#080a18;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+      font-family:Arial;
+    ">
+      <form id="vxRecoveryForm" style="
+        width:100%;
+        max-width:390px;
+        padding:28px;
+        background:#111326;
+        border:1px solid #51466f;
+        border-radius:16px;
+        color:white;
+      ">
+        <h2 style="color:#a98aff">VYRALX</h2>
+        <h3>Reset Password</h3>
+
+        <label>NEW PASSWORD</label>
+        <input id="vxNewPassword"
+          type="password"
+          minlength="8"
+          required
+          style="width:100%;padding:13px;margin:10px 0;background:#090b19;color:white">
+
+        <label>CONFIRM PASSWORD</label>
+        <input id="vxConfirmPassword"
+          type="password"
+          minlength="8"
+          required
+          style="width:100%;padding:13px;margin:10px 0;background:#090b19;color:white">
+
+        <button id="vxRecoveryButton"
+          type="submit"
+          style="width:100%;padding:14px;margin-top:15px;background:#8865ed;color:white;border:0;border-radius:8px">
+          UPDATE PASSWORD
+        </button>
+
+        <p id="vxRecoveryMessage"></p>
+      </form>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  $("#vxRecoveryForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const password = $("#vxNewPassword").value;
+    const confirm = $("#vxConfirmPassword").value;
+    const message = $("#vxRecoveryMessage");
+    const button = $("#vxRecoveryButton");
+
+    if (password !== confirm) {
+      message.textContent = "Passwords do not match.";
+      return;
+    }
+
+    if (password.length < 8) {
+      message.textContent = "Use at least 8 characters.";
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "UPDATING...";
+
+    const { data, error } = await db.auth.updateUser({
+  password: password
+});
+
+    if (error) {
+      message.textContent = error.message;
+      button.disabled = false;
+      button.textContent = "UPDATE PASSWORD";
+      return;
+    }
+
+    message.textContent = "Password updated successfully!";
+
+ currentUser = data.user;
+activeUserId = data.user.id;
+
+overlay.remove();
+showWorkspace();
+await loadTasks();
+
+history.replaceState(
+  null,
+  document.title,
+  window.location.pathname
+);
+  });
+}
 // =====================================
 // 6. AUTHENTICATION INITIALIZATION
 // =====================================
@@ -564,10 +673,16 @@ async function initializeAuth() {
   showLogin();
 
   db.auth.onAuthStateChange((event, session) => {
-    queueMicrotask(() => {
-      applySession(session);
-    });
+  if (event === "PASSWORD_RECOVERY") {
+    currentUser = session?.user || null;
+    createRecoveryScreen();
+    return;
+  }
+
+  queueMicrotask(() => {
+    applySession(session);
   });
+});
 
   const { data, error } = await db.auth.getSession();
 
@@ -576,7 +691,14 @@ async function initializeAuth() {
     showLogin();
     return;
   }
-
+if (
+  window.location.hash.includes("type=recovery") ||
+  new URLSearchParams(window.location.search).get("type") === "recovery"
+) {
+  currentUser = data.session?.user || null;
+  createRecoveryScreen();
+  return;
+}
   await applySession(data.session);
 }
 
