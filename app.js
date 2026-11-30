@@ -847,7 +847,8 @@ async function applySession(session) {
   currentUser = user;
 
   showWorkspace();
-  await loadTasks();
+await loadTasks();
+await loadMissionData();
 }
 
 function hasRecoveryMarker() {
