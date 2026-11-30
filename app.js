@@ -988,6 +988,12 @@ async function initializeAuth() {
 
 function startMissionCountdown() {
   const display = $("#missionCountdown");
+    if (!display) {
+  alert("Countdown element NOT found");
+  return;
+}
+
+display.textContent = "DISPLAY FOUND";
     alert("Countdown function started");
   if (!display) return;
 
