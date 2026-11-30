@@ -838,7 +838,46 @@ async function loadMissionData() {
   const currentMission = missions.find(
     mission => mission.mission_type === "current"
   );
+// CHECK MISSION COMPLETION
+const completedMissions = missions.filter(mission =>
+  mission.status === "active" &&
+  subscribers >= Number(mission.target_subscribers)
+);
 
+if (completedMissions.length > 0) {
+  const completedAt = new Date().toISOString();
+
+  const completedIds = completedMissions.map(
+    mission => mission.id
+  );
+
+  const { error: completionError } = await db
+    .from("vx_missions")
+    .update({
+      status: "completed",
+      completed_at: completedAt,
+      updated_at: completedAt
+    })
+    .eq("user_id", userId)
+    .in("id", completedIds)
+    .eq("status", "active");
+
+  if (completionError) {
+    console.error("Mission completion error:", completionError);
+  } else {
+    completedMissions.forEach(mission => {
+      mission.status = "completed";
+      mission.completed_at = completedAt;
+    });
+
+    queueAchievementNotifications(
+      completedMissions.map(mission => ({
+        title: mission.title,
+        target_subscribers: mission.target_subscribers
+      }))
+    );
+  }
+}
   // 5. Update subscriber displays
   const mainCount = $("#mainMissionSubscribers");
   const currentCount = $("#missionSubscribers");
