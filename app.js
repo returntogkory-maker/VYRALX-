@@ -800,26 +800,42 @@ async function loadMissionData() {
   const milestoneList = $("#milestoneList");
 
   if (milestoneList) {
-    milestoneList.innerHTML = milestones.map((milestone, index) => {
-      const achieved =
-        subscribers >= Number(milestone.target_subscribers);
+    milestoneList.innerHTML = 
+milestoneList.innerHTML = milestones.map((milestone, index) => {
+  const target = Number(milestone.target_subscribers);
 
-      return `
-        <div class="milestone-item ${achieved ? "achieved" : ""}"
-             data-target="${Number(milestone.target_subscribers)}">
+  const progress = Math.min(
+    100,
+    (subscribers / target) * 100
+  );
 
-          <span>LEVEL ${String(index + 1).padStart(2, "0")}</span>
+  const achieved = subscribers >= target;
 
-          <strong>${escapeHTML(milestone.title)}</strong>
+  return `
+    <div class="milestone-item ${achieved ? "achieved" : ""}"
+         data-target="${target}">
 
-          <small>
-            ${Number(milestone.target_subscribers).toLocaleString("en-IN")}
-            subscribers · ${achieved ? "ACHIEVED" : "LOCKED"}
-          </small>
+      <span>LEVEL ${String(index + 1).padStart(2, "0")}</span>
 
-        </div>
-      `;
-    }).join("");
+      <strong>${escapeHTML(milestone.title)}</strong>
+
+      <small>
+        ${subscribers.toLocaleString("en-IN")} /
+        ${target.toLocaleString("en-IN")} subscribers
+      </small>
+
+      <div class="milestone-progress">
+        <i style="width:${progress}%"></i>
+      </div>
+
+      <small>
+        ${achieved ? "✓ ACHIEVED" : `${progress.toFixed(1)}% COMPLETE`}
+      </small>
+
+    </div>
+  `;
+}).join("");
+      ;
   }
 
   console.log("VYRALX mission data loaded:", {
