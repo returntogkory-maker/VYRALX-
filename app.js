@@ -748,6 +748,33 @@ async function loadMissionData() {
     return;
   }
 
+  // Record newly achieved milestones
+  const newlyAchieved = milestones.filter(milestone =>
+    subscribers >= Number(milestone.target_subscribers) &&
+    !milestone.achieved_at
+  );
+
+  if (newlyAchieved.length > 0) {
+    const achievedIds = newlyAchieved.map(milestone => milestone.id);
+
+    const achievedAt = new Date().toISOString();
+
+    const { error: achievementError } = await db
+      .from("vx_milestones")
+      .update({ achieved_at: achievedAt })
+      .eq("user_id", userId)
+      .in("id", achievedIds)
+      .is("achieved_at", null);
+
+    if (achievementError) {
+      console.error("Achievement date error:", achievementError);
+    } else {
+      newlyAchieved.forEach(milestone => {
+        milestone.achieved_at = achievedAt;
+      });
+    }
+  }
+    
   // 4. Find both missions
   const mainMission = missions.find(
     mission => mission.mission_type === "main"
