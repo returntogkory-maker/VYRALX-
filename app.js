@@ -6,20 +6,29 @@ const $ = (selector) => document.querySelector(selector);
 // =====================================
 
 const SUPABASE_URL = "https://icdntwwdcmbnwwbhoobr.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_YWkwmyygghzUAlNwVoacRw_YNVZeV4"
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_YWkwmyygghzUAlNwVoacRw_YNVZeV4J";
 
 let db = null;
 let currentUser = null;
+let activeUserId = null;
 let tasks = [];
 let countdownInterval = null;
+let recoveryMode = false;
 
-if (
-  window.supabase &&
-  SUPABASE_PUBLISHABLE_KEY !== "PASTE_YOUR_PUBLISHABLE_KEY_HERE"
-) {
+if (window.supabase &&
+    SUPABASE_PUBLISHABLE_KEY !== "PASTE_YOUR_PUBLISHABLE_KEY_HERE") {
+
   db = window.supabase.createClient(
     SUPABASE_URL,
-    SUPABASE_PUBLISHABLE_KEY
+    SUPABASE_PUBLISHABLE_KEY,
+    {
+      auth: {
+        autoRefreshToken: true,
+        persistSession: true,
+        detectSessionInUrl: true,
+        flowType: "implicit"
+      }
+    }
   );
 }
 
@@ -35,7 +44,7 @@ const pages = {
   mission: "Mission 100K",
   tasks: "Task Manager",
   achievements: "Achievements",
-  reports: "Reports & Export"
+  reports: "Reports"
 };
 
 function go(page) {
@@ -62,9 +71,7 @@ function go(page) {
 }
 
 document.querySelectorAll("[data-page]").forEach(button => {
-  button.addEventListener("click", () => {
-    go(button.dataset.page);
-  });
+  button.addEventListener("click", () => go(button.dataset.page));
 });
 
 document.addEventListener("click", event => {
@@ -72,16 +79,12 @@ document.addEventListener("click", event => {
   if (target) go(target.dataset.goto);
 });
 
-const menuBtn = $("#menuBtn");
-
-if (menuBtn) {
-  menuBtn.addEventListener("click", () => {
-    $(".sidebar")?.classList.toggle("open");
-  });
-}
+$("#menuBtn")?.addEventListener("click", () => {
+  $(".sidebar")?.classList.toggle("open");
+});
 
 // =====================================
-// 3. SECURITY / HTML ESCAPING
+// 3. SECURITY
 // =====================================
 
 function escapeHTML(value) {
@@ -107,115 +110,116 @@ function createAuthScreen() {
   overlay.innerHTML = `
     <style>
       #vxAuthOverlay {
-        position: fixed;
-        inset: 0;
-        z-index: 99999;
-        background: rgba(5, 7, 18, 0.97);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 20px;
-        font-family: Arial, sans-serif;
+        position:fixed;
+        inset:0;
+        z-index:99999;
+        background:rgba(5,7,18,.97);
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        padding:20px;
+        font-family:Arial,sans-serif;
       }
 
       #vxAuthOverlay .vx-auth-card {
-        width: 100%;
-        max-width: 390px;
-        padding: 30px 24px;
-        border: 1px solid rgba(151, 110, 255, 0.35);
-        border-radius: 18px;
-        background: #111326;
-        color: white;
-        box-shadow: 0 15px 60px rgba(0,0,0,.4);
+        width:100%;
+        max-width:390px;
+        padding:30px 24px;
+        border:1px solid rgba(151,110,255,.35);
+        border-radius:18px;
+        background:#111326;
+        color:white;
+        box-shadow:0 15px 60px rgba(0,0,0,.4);
       }
 
       #vxAuthOverlay .vx-auth-brand {
-        font-size: 28px;
-        font-weight: 900;
-        letter-spacing: 3px;
-        color: #a98aff;
-        margin-bottom: 8px;
+        font-size:28px;
+        font-weight:900;
+        letter-spacing:3px;
+        color:#a98aff;
       }
 
       #vxAuthOverlay .vx-auth-subtitle {
-        color: #a6a8bd;
-        font-size: 13px;
-        margin-bottom: 26px;
+        color:#a6a8bd;
+        font-size:13px;
+        margin:8px 0 26px;
       }
 
       #vxAuthOverlay label {
-        display: block;
-        font-size: 12px;
-        color: #c4c5d6;
-        margin: 15px 0 7px;
+        display:block;
+        font-size:12px;
+        color:#c4c5d6;
+        margin:15px 0 7px;
       }
 
       #vxAuthOverlay input {
-        width: 100%;
-        box-sizing: border-box;
-        padding: 13px;
-        border-radius: 9px;
-        border: 1px solid #343650;
-        background: #090b19;
-        color: white;
-        outline: none;
-        font-size: 14px;
-      }
-
-      #vxAuthOverlay input:focus {
-        border-color: #9874ff;
+        width:100%;
+        box-sizing:border-box;
+        padding:13px;
+        border-radius:9px;
+        border:1px solid #343650;
+        background:#090b19;
+        color:white;
+        outline:none;
+        font-size:14px;
       }
 
       #vxAuthOverlay button {
-        width: 100%;
-        margin-top: 22px;
-        padding: 14px;
-        border: 0;
-        border-radius: 9px;
-        background: #8865ed;
-        color: white;
-        font-weight: 800;
-        font-size: 14px;
-        cursor: pointer;
+        width:100%;
+        margin-top:18px;
+        padding:14px;
+        border:0;
+        border-radius:9px;
+        background:#8865ed;
+        color:white;
+        font-weight:800;
+        cursor:pointer;
       }
 
       #vxAuthOverlay button:disabled {
-        opacity: .6;
-        cursor: wait;
+        opacity:.6;
+      }
+
+      #vxForgotPassword {
+        background:transparent !important;
+        color:#b9a4ff !important;
+        margin-top:8px !important;
       }
 
       #vxAuthMessage {
-        margin-top: 14px;
-        min-height: 18px;
-        color: #ffb5b5;
-        font-size: 12px;
-        line-height: 1.5;
-        overflow-wrap: anywhere;
+        margin-top:14px;
+        min-height:18px;
+        color:#ffb5b5;
+        font-size:12px;
+        line-height:1.5;
+        overflow-wrap:anywhere;
       }
 
       #vxLogoutButton {
-        position: fixed;
-        z-index: 1000;
-        top: 12px;
-        right: 12px;
-        padding: 9px 13px;
-        border: 1px solid #51466f;
-        border-radius: 8px;
-        background: #17152a;
-        color: white;
-        font-size: 12px;
-        cursor: pointer;
+        position:fixed;
+        z-index:1000;
+        top:12px;
+        right:12px;
+        padding:9px 13px;
+        border:1px solid #51466f;
+        border-radius:8px;
+        background:#17152a;
+        color:white;
+        font-size:12px;
+        cursor:pointer;
       }
     </style>
 
     <div class="vx-auth-card">
       <div class="vx-auth-brand">VYRALX</div>
+
       <div class="vx-auth-subtitle">
         CREATOR COMMAND CENTRE · SECURE LOGIN
       </div>
 
       <form id="vxLoginForm">
-        <label for="vxEmail">EMAIL ADDRESS</label>
+
+        <label>EMAIL ADDRESS</label>
         <input
           id="vxEmail"
           type="email"
@@ -224,7 +228,7 @@ function createAuthScreen() {
           required
         >
 
-        <label for="vxPassword">PASSWORD</label>
+        <label>PASSWORD</label>
         <input
           id="vxPassword"
           type="password"
@@ -235,6 +239,10 @@ function createAuthScreen() {
 
         <button id="vxLoginButton" type="submit">
           LOGIN TO VYRALX
+        </button>
+
+        <button id="vxForgotPassword" type="button">
+          FORGOT PASSWORD?
         </button>
 
         <div id="vxAuthMessage" role="status"></div>
@@ -256,15 +264,57 @@ function createAuthScreen() {
     button.textContent = "SIGNING IN...";
     message.textContent = "";
 
-    const { error } = await db.auth.signInWithPassword({
-      email,
-      password
-    });
+    try {
+      const { error } = await db.auth.signInWithPassword({
+        email,
+        password
+      });
 
-    if (error) {
+      if (error) throw error;
+
+    } catch (error) {
       message.textContent = error.message;
       button.disabled = false;
       button.textContent = "LOGIN TO VYRALX";
+    }
+  });
+
+  $("#vxForgotPassword").addEventListener("click", async () => {
+    const email = $("#vxEmail").value.trim();
+    const message = $("#vxAuthMessage");
+    const button = $("#vxForgotPassword");
+
+    if (!email) {
+      message.textContent = "Enter your email address first.";
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "SENDING EMAIL...";
+    message.textContent = "";
+
+    try {
+      const redirectTo =
+        window.location.origin + window.location.pathname;
+
+      const { error } = await db.auth.resetPasswordForEmail(
+        email,
+        { redirectTo }
+      );
+
+      if (error) throw error;
+
+      message.style.color = "#9ce6b0";
+      message.textContent =
+        "If the account exists, a password reset email has been sent. Check your inbox.";
+
+    } catch (error) {
+      message.style.color = "#ffb5b5";
+      message.textContent = error.message;
+
+    } finally {
+      button.disabled = false;
+      button.textContent = "FORGOT PASSWORD?";
     }
   });
 }
@@ -276,6 +326,7 @@ function showLogin() {
 
 function showWorkspace() {
   $("#vxAuthOverlay")?.remove();
+  $("#vxRecoveryOverlay")?.remove();
 
   if ($("#vxLogoutButton")) return;
 
@@ -301,22 +352,13 @@ function showWorkspace() {
 }
 
 // =====================================
-// 5. TASK MANAGER - DATABASE
+// 5. TASK MANAGER
 // =====================================
 
 const defaultTasks = [
-  {
-    title: "Plan next YouTube Short",
-    task_type: "Shorts"
-  },
-  {
-    title: "Work on long-form video",
-    task_type: "Long-form"
-  },
-  {
-    title: "Review channel performance",
-    task_type: "Channel"
-  }
+  { title: "Plan next YouTube Short", task_type: "Shorts" },
+  { title: "Work on long-form video", task_type: "Long-form" },
+  { title: "Review channel performance", task_type: "Channel" }
 ];
 
 function renderTasks() {
@@ -379,7 +421,7 @@ function renderTasks() {
 }
 
 async function loadTasks() {
-  if (!currentUser) return;
+  if (!currentUser || !db) return;
 
   const { data, error } = await db
     .from("vx_tasks")
@@ -465,14 +507,12 @@ if (taskForm) {
 
 document.addEventListener("change", async event => {
   const checkbox = event.target.closest("[data-task-check]");
-  if (!checkbox) return;
-
-  if (!currentUser) return;
+  if (!checkbox || !currentUser) return;
 
   const id = checkbox.dataset.taskCheck;
   const isCompleted = checkbox.checked;
-
   const task = tasks.find(item => item.id === id);
+
   if (!task) return;
 
   checkbox.disabled = true;
@@ -497,9 +537,8 @@ document.addEventListener("change", async event => {
 
 document.addEventListener("click", async event => {
   const deleteButton = event.target.closest("[data-task-delete]");
-  if (!deleteButton) return;
 
-  if (!currentUser) return;
+  if (!deleteButton || !currentUser) return;
 
   const id = deleteButton.dataset.taskDelete;
 
@@ -522,8 +561,9 @@ document.addEventListener("click", async event => {
   tasks = tasks.filter(task => task.id !== id);
   renderTasks();
 });
+
 // =====================================
-// PASSWORD RECOVERY SCREEN
+// 6. PASSWORD RECOVERY
 // =====================================
 
 function createRecoveryScreen() {
@@ -558,26 +598,34 @@ function createRecoveryScreen() {
         <h3>Reset Password</h3>
 
         <label>NEW PASSWORD</label>
-        <input id="vxNewPassword"
+        <input
+          id="vxNewPassword"
           type="password"
           minlength="8"
+          autocomplete="new-password"
           required
-          style="width:100%;padding:13px;margin:10px 0;background:#090b19;color:white">
+          style="width:100%;box-sizing:border-box;padding:13px;margin:10px 0;background:#090b19;color:white"
+        >
 
         <label>CONFIRM PASSWORD</label>
-        <input id="vxConfirmPassword"
+        <input
+          id="vxConfirmPassword"
           type="password"
           minlength="8"
+          autocomplete="new-password"
           required
-          style="width:100%;padding:13px;margin:10px 0;background:#090b19;color:white">
+          style="width:100%;box-sizing:border-box;padding:13px;margin:10px 0;background:#090b19;color:white"
+        >
 
-        <button id="vxRecoveryButton"
+        <button
+          id="vxRecoveryButton"
           type="submit"
-          style="width:100%;padding:14px;margin-top:15px;background:#8865ed;color:white;border:0;border-radius:8px">
+          style="width:100%;padding:14px;margin-top:15px;background:#8865ed;color:white;border:0;border-radius:8px"
+        >
           UPDATE PASSWORD
         </button>
 
-        <p id="vxRecoveryMessage"></p>
+        <p id="vxRecoveryMessage" role="status"></p>
       </form>
     </div>
   `;
@@ -604,39 +652,54 @@ function createRecoveryScreen() {
 
     button.disabled = true;
     button.textContent = "UPDATING...";
+    message.textContent = "";
 
-    const { data, error } = await db.auth.updateUser({
-  password: password
-});
+    try {
+      const { data: sessionData, error: sessionError } =
+        await db.auth.getSession();
 
-    if (error) {
+      if (sessionError) throw sessionError;
+
+      if (!sessionData.session) {
+        throw new Error(
+          "Recovery session is missing. Request a fresh password reset email."
+        );
+      }
+
+      const { data, error } = await db.auth.updateUser({
+        password
+      });
+
+      if (error) throw error;
+
+      currentUser = data.user || sessionData.session.user;
+      activeUserId = currentUser.id;
+      recoveryMode = false;
+
+      overlay.remove();
+
+      history.replaceState(
+        null,
+        document.title,
+        window.location.pathname
+      );
+
+      showWorkspace();
+      await loadTasks();
+
+      alert("Password updated successfully!");
+
+    } catch (error) {
       message.textContent = error.message;
       button.disabled = false;
       button.textContent = "UPDATE PASSWORD";
-      return;
     }
-
-    message.textContent = "Password updated successfully!";
-
- currentUser = data.user;
-activeUserId = data.user.id;
-
-overlay.remove();
-showWorkspace();
-await loadTasks();
-
-history.replaceState(
-  null,
-  document.title,
-  window.location.pathname
-);
   });
 }
-// =====================================
-// 6. AUTHENTICATION INITIALIZATION
-// =====================================
 
-let activeUserId = null;
+// =====================================
+// 7. AUTHENTICATION INITIALIZATION
+// =====================================
 
 async function applySession(session) {
   const user = session?.user || null;
@@ -659,30 +722,60 @@ async function applySession(session) {
   await loadTasks();
 }
 
+function hasRecoveryMarker() {
+  const hash = new URLSearchParams(
+    window.location.hash.replace(/^#/, "")
+  );
+
+  const query = new URLSearchParams(window.location.search);
+
+  return (
+    hash.get("type") === "recovery" ||
+    query.get("type") === "recovery"
+  );
+}
+
 async function initializeAuth() {
   if (!window.supabase) {
-    alert("Supabase library not found. Check the script in index.html.");
+    alert("Supabase library not found. Check index.html.");
     return;
   }
 
   if (!db) {
-    alert("Publishable key missing. Add your Supabase Publishable Key in app.js.");
+    alert("Supabase Publishable Key is missing in app.js.");
     return;
   }
 
   showLogin();
 
   db.auth.onAuthStateChange((event, session) => {
-  if (event === "PASSWORD_RECOVERY") {
-    currentUser = session?.user || null;
-    createRecoveryScreen();
-    return;
-  }
 
-  queueMicrotask(() => {
-    applySession(session);
+    if (event === "PASSWORD_RECOVERY") {
+      recoveryMode = true;
+      currentUser = session?.user || null;
+      activeUserId = currentUser?.id || null;
+
+      if (currentUser) {
+        createRecoveryScreen();
+      } else {
+        showLogin();
+      }
+
+      return;
+    }
+
+    if (event === "SIGNED_OUT") {
+      recoveryMode = false;
+      queueMicrotask(() => applySession(null));
+      return;
+    }
+
+    queueMicrotask(() => {
+      if (!recoveryMode) {
+        applySession(session);
+      }
+    });
   });
-});
 
   const { data, error } = await db.auth.getSession();
 
@@ -691,19 +784,34 @@ async function initializeAuth() {
     showLogin();
     return;
   }
-if (
-  window.location.hash.includes("type=recovery") ||
-  new URLSearchParams(window.location.search).get("type") === "recovery"
-) {
-  currentUser = data.session?.user || null;
-  createRecoveryScreen();
-  return;
-}
-  await applySession(data.session);
+
+  if (hasRecoveryMarker()) {
+    if (data.session?.user) {
+      recoveryMode = true;
+      currentUser = data.session.user;
+      activeUserId = currentUser.id;
+      createRecoveryScreen();
+    } else {
+      showLogin();
+
+      const message = $("#vxAuthMessage");
+
+      if (message) {
+        message.textContent =
+          "Recovery session could not be verified. Please request a fresh reset email.";
+      }
+    }
+
+    return;
+  }
+
+  if (!recoveryMode) {
+    await applySession(data.session);
+  }
 }
 
 // =====================================
-// 7. MISSION 100K COUNTDOWN
+// 8. MISSION 100K COUNTDOWN
 // =====================================
 
 function startMissionCountdown() {
@@ -746,12 +854,11 @@ function startMissionCountdown() {
   }
 
   updateCountdown();
-
   countdownInterval = setInterval(updateCountdown, 1000);
 }
 
 // =====================================
-// 8. REPORT EXPORT
+// 9. REPORT EXPORT
 // =====================================
 
 const exportBtn = $("#exportBtn");
@@ -783,7 +890,7 @@ if (exportBtn) {
     link.click();
     link.remove();
 
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 
     const status = $("#exportStatus");
 
@@ -794,10 +901,9 @@ if (exportBtn) {
 }
 
 // =====================================
-// 9. START VYRALX
+// 10. START VYRALX
 // =====================================
 
 renderTasks();
 startMissionCountdown();
 initializeAuth();
-                          
