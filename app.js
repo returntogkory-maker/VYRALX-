@@ -1315,7 +1315,83 @@ document.addEventListener("click", async event => {
 // =====================================
 // CHALLENGE FORM SETUP
 // =====================================
+// =====================================
+// VYRALX CHALLENGE PRESETS
+// =====================================
 
+function setupChallengePresets() {
+  const presets = {
+    monthly_shorts: {
+      title: "Upload 30 Shorts",
+      target: 30,
+      metric: "shorts"
+    },
+    monthly_long: {
+      title: "Upload 12 Long Videos",
+      target: 12,
+      metric: "long_videos"
+    },
+    monthly_views: {
+      title: "Reach 100K Views",
+      target: 100000,
+      metric: "views"
+    },
+
+    weekly_shorts: {
+      title: "Upload 5 Shorts",
+      target: 5,
+      metric: "shorts"
+    },
+    weekly_long: {
+      title: "Upload 2 Long Videos",
+      target: 2,
+      metric: "long_videos"
+    },
+    weekly_scripts: {
+      title: "Write 5 Scripts",
+      target: 5,
+      metric: "custom"
+    },
+
+    daily_script: {
+      title: "Write 1 Script",
+      target: 1,
+      metric: "custom"
+    },
+    daily_animation: {
+      title: "Animate 1 Scene",
+      target: 1,
+      metric: "custom"
+    },
+    daily_edit: {
+      title: "Edit 1 Video",
+      target: 1,
+      metric: "custom"
+    },
+    daily_idea: {
+      title: "Generate 3 Ideas",
+      target: 3,
+      metric: "custom"
+    }
+  };
+
+  ["monthly", "weekly", "daily"].forEach(type => {
+    const presetSelect = $("#" + type + "Preset");
+
+    if (!presetSelect) return;
+
+    presetSelect.addEventListener("change", () => {
+      const preset = presets[presetSelect.value];
+
+      if (!preset) return;
+
+      $("#" + type + "Title").value = preset.title;
+      $("#" + type + "TargetValue").value = preset.target;
+      $("#" + type + "Metric").value = preset.metric;
+      $("#" + type + "TrackingMode").value = "manual";
+    });
+  });
+}
 function setupChallengeForms() {
 
   const formConfigs = [
