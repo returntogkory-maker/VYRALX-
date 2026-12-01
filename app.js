@@ -986,6 +986,40 @@ async function loadChallenges() {
     return;
   }
 
+const now = new Date();
+const todayString = [
+  now.getFullYear(),
+  String(now.getMonth() + 1).padStart(2, "0"),
+  String(now.getDate()).padStart(2, "0")
+].join("-");
+
+const overdueChallenges = (data || []).filter(challenge =>
+  challenge.status === "active" &&
+  challenge.due_date < todayString &&
+  Number(challenge.achieved_value) < Number(challenge.target_value)
+);
+
+if (overdueChallenges.length > 0) {
+  const overdueIds = overdueChallenges.map(challenge => challenge.id);
+
+  const { error: expiryError } = await db
+    .from("vx_challenges")
+    .update({
+      status: "missed",
+      updated_at: new Date().toISOString()
+    })
+    .eq("user_id", currentUser.id)
+    .in("id", overdueIds);
+
+  if (expiryError) {
+    console.error("Challenge expiry error:", expiryError);
+  } else {
+    overdueChallenges.forEach(challenge => {
+      challenge.status = "missed";
+    });
+  }
+}
+    
   challenges = data || [];
 renderChallenges();
     renderChallengeHistory();
