@@ -1149,6 +1149,8 @@ const trackingMode = $("#" + config.trackingModeId).value;
       const challenge = {
         user_id: currentUser.id,
         challenge_type: config.type,
+            metric_type: metric,
+  tracking_mode: trackingMode,
         title: title,
         target_value: target,
         achieved_value: 0,
