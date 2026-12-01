@@ -524,9 +524,40 @@
     <article class="panel">
       <div class="eyebrow purple">WEEKLY QUESTS</div>
       <h3>Weekly Challenges</h3>
-      <div id="weeklyChallengeList">
-        <p class="muted">No weekly challenges yet.</p>
-      </div>
+      
+<div id="weeklyChallengeList">
+  <p class="muted">No weekly challenges yet.</p>
+</div>
+
+<form id="weeklyChallengeForm" class="challenge-form">
+  <h4>Create Weekly Challenge</h4>
+
+  <label for="weeklyTitle">Challenge Name</label>
+  <input
+    id="weeklyTitle"
+    type="text"
+    placeholder="Example: Upload 5 Shorts"
+    required
+  >
+
+  <label for="weeklyTargetValue">Target Value</label>
+  <input
+    id="weeklyTargetValue"
+    type="number"
+    min="0"
+    placeholder="Example: 5"
+    required
+  >
+
+  <label for="weeklyStartDate">Start Date</label>
+  <input id="weeklyStartDate" type="date" required>
+
+  <label for="weeklyDueDate">Due Date</label>
+  <input id="weeklyDueDate" type="date" required>
+
+  <button type="submit">CREATE WEEKLY CHALLENGE</button>
+</form>
+      
     </article>
 
     <article class="panel">
