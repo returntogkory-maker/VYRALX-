@@ -1123,7 +1123,53 @@ function renderChallenges() {
 // =====================================
 // VYRALX CHALLENGE CREATION
 // =====================================
+// =====================================
+// VYRALX CHALLENGE PROGRESS UPDATE
+// =====================================
 
+async function updateChallengeProgress(challengeId, newValue) {
+  if (!currentUser || !db) return;
+
+  const challenge = challenges.find(c => c.id === challengeId);
+
+  if (!challenge) {
+    alert("Challenge not found.");
+    return;
+  }
+
+  const value = Number(newValue);
+
+  if (!Number.isSafeInteger(value) || value < 0) {
+    alert("Please enter a valid progress value.");
+    return;
+  }
+
+  const now = new Date().toISOString();
+
+  const newStatus = value >= Number(challenge.target_value)
+    ? "completed"
+    : "active";
+
+  const { error } = await db
+    .from("vx_challenges")
+    .update({
+      achieved_value: value,
+      status: newStatus,
+      updated_at: now
+    })
+    .eq("id", challengeId)
+    .eq("user_id", currentUser.id);
+
+  if (error) {
+    console.error("Progress update error:", error);
+    alert("Progress update failed.");
+    return;
+  }
+
+  await loadChallenges();
+
+  alert("Challenge progress updated successfully!");
+}
 function setupChallengeForms() {
   
 const formConfigs = [
