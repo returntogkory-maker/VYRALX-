@@ -1012,6 +1012,7 @@ async function applySession(session) {
   showWorkspace();
 await loadTasks();
 await loadMissionData();
+await loadChallenges();
 }
 
 function hasRecoveryMarker() {
