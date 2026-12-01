@@ -483,9 +483,40 @@
   <article class="panel">
     <div class="eyebrow purple">MONTHLY QUEST</div>
     <h3>Monthly Target Dashboard</h3>
-    <div id="monthlyChallengeContent">
-      <p class="muted">No monthly target created yet.</p>
-    </div>
+    
+<div id="monthlyChallengeContent">
+  <p class="muted">No monthly target created yet.</p>
+</div>
+
+<form id="monthlyChallengeForm" class="challenge-form">
+  <h4>Create Monthly Target</h4>
+
+  <label for="monthlyTitle">Target Name</label>
+  <input
+    id="monthlyTitle"
+    type="text"
+    placeholder="Example: December Creator Target"
+    required
+  >
+
+  <label for="monthlyTargetValue">Target Value</label>
+  <input
+    id="monthlyTargetValue"
+    type="number"
+    min="0"
+    placeholder="Example: 30"
+    required
+  >
+
+  <label for="monthlyStartDate">Start Date</label>
+  <input id="monthlyStartDate" type="date" required>
+
+  <label for="monthlyDueDate">Due Date</label>
+  <input id="monthlyDueDate" type="date" required>
+
+  <button type="submit">CREATE MONTHLY TARGET</button>
+</form>
+    
   </article>
 
   <div class="two-col">
