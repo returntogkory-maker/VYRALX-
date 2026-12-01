@@ -1023,6 +1023,54 @@ function renderChallenges() {
   }
 
   function createChallengeCard(challenge) {
+  const target = Number(challenge.target_value);
+  const achieved = Number(challenge.achieved_value);
+
+  const progress = target > 0
+    ? Math.min(100, (achieved / target) * 100)
+    : 0;
+
+  return `
+    <article class="challenge-card">
+      <h4>${escapeHTML(challenge.title)}</h4>
+
+      <small>Metric: ${escapeHTML(challenge.metric_type || "custom")}</small>
+
+      <p>
+        ${achieved.toLocaleString("en-IN")} /
+        ${target.toLocaleString("en-IN")}
+      </p>
+
+      <div class="milestone-progress">
+        <i style="width:${progress}%"></i>
+      </div>
+
+      <small>${progress.toFixed(1)}% complete</small>
+      <small>Status: ${escapeHTML(challenge.status)}</small>
+      <small>Due: ${escapeHTML(challenge.due_date)}</small>
+
+      <div class="challenge-progress-update">
+        <label>Update Achieved Value</label>
+
+        <input
+          type="number"
+          min="0"
+          step="1"
+          value="${achieved}"
+          data-progress-input="${escapeHTML(challenge.id)}"
+        >
+
+        <button
+          type="button"
+          class="update-challenge-progress"
+          data-challenge-id="${escapeHTML(challenge.id)}"
+        >
+          UPDATE PROGRESS
+        </button>
+      </div>
+    </article>
+  `;
+  }
     const target = Number(challenge.target_value);
     const achieved = Number(challenge.achieved_value);
     const progress = target > 0
