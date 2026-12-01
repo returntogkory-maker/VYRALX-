@@ -539,87 +539,125 @@
 
   <div class="two-col">
 
-    <article class="panel">
-      <div class="eyebrow purple">WEEKLY QUESTS</div>
-      <h3>Weekly Challenges</h3>
-      
-<div id="weeklyChallengeList">
-  <p class="muted">No weekly challenges yet.</p>
-</div>
+    
+<article class="panel">
+  <div class="eyebrow purple">WEEKLY QUESTS</div>
+  <h3>Weekly Challenges</h3>
 
-<form id="weeklyChallengeForm" class="challenge-form">
-  <h4>Create Weekly Challenge</h4>
-
-  <label for="weeklyTitle">Challenge Name</label>
-  <input
-    id="weeklyTitle"
-    type="text"
-    placeholder="Example: Upload 5 Shorts"
-    required
-  >
-
-  <label for="weeklyTargetValue">Target Value</label>
-  <input
-    id="weeklyTargetValue"
-    type="number"
-    min="0"
-    placeholder="Example: 5"
-    required
-  >
-
-  <label for="weeklyStartDate">Start Date</label>
-  <input id="weeklyStartDate" type="date" required>
-
-  <label for="weeklyDueDate">Due Date</label>
-  <input id="weeklyDueDate" type="date" required>
-
-  <button type="submit">CREATE WEEKLY CHALLENGE</button>
-</form>
-      
-    </article>
-
-    <article class="panel">
-      <div class="eyebrow purple">DAILY QUESTS</div>
-      <h3>Daily Goals</h3>
-      
-<div id="dailyChallengeList">
-  <p class="muted">No daily goals yet.</p>
-</div>
-
-<form id="dailyChallengeForm" class="challenge-form">
-  <h4>Create Daily Goal</h4>
-
-  <label for="dailyTitle">Goal Name</label>
-  <input
-    id="dailyTitle"
-    type="text"
-    placeholder="Example: Write one video script"
-    required
-  >
-
-  <label for="dailyTargetValue">Target Value</label>
-  <input
-    id="dailyTargetValue"
-    type="number"
-    min="0"
-    placeholder="Example: 1"
-    required
-  >
-
-  <label for="dailyStartDate">Start Date</label>
-  <input id="dailyStartDate" type="date" required>
-
-  <label for="dailyDueDate">Due Date</label>
-  <input id="dailyDueDate" type="date" required>
-
-  <button type="submit">CREATE DAILY GOAL</button>
-</form>
-      
-    </article>
-
+  <div id="weeklyChallengeList">
+    <p class="muted">No weekly challenges yet.</p>
   </div>
 
-</section>          
+  <form id="weeklyChallengeForm" class="challenge-form">
+    <h4>Create Weekly Challenge</h4>
+
+    <label for="weeklyTitle">Challenge Name</label>
+    <input
+      id="weeklyTitle"
+      type="text"
+      placeholder="Example: Upload 5 Shorts"
+      required
+    >
+
+    <label for="weeklyTargetValue">Target Value</label>
+    <input
+      id="weeklyTargetValue"
+      type="number"
+      min="0"
+      placeholder="Example: 5"
+      required
+    >
+
+    <label for="weeklyMetric">What do you want to track?</label>
+    <select id="weeklyMetric" required>
+      <option value="custom">Custom Goal</option>
+      <option value="subscribers">Subscribers</option>
+      <option value="views">Views</option>
+      <option value="shorts">Shorts Uploaded</option>
+      <option value="long_videos">Long Videos Uploaded</option>
+      <option value="likes">Likes</option>
+      <option value="comments">Comments</option>
+      <option value="watch_time">Watch Time (Hours)</option>
+    </select>
+
+    <label for="weeklyTrackingMode">Tracking Mode</label>
+    <select id="weeklyTrackingMode" required>
+      <option value="manual">Manual Tracking</option>
+      <option value="task_linked">Task-linked Tracking</option>
+      <option value="youtube_sync">YouTube Sync (Coming Soon)</option>
+    </select>
+
+    <label for="weeklyStartDate">Start Date</label>
+    <input id="weeklyStartDate" type="date" required>
+
+    <label for="weeklyDueDate">Due Date</label>
+    <input id="weeklyDueDate" type="date" required>
+
+    <button type="submit">CREATE WEEKLY CHALLENGE</button>
+  </form>
+</article>
+
+<article class="panel">
+  <div class="eyebrow purple">DAILY QUESTS</div>
+  <h3>Daily Goals</h3>
+
+  <div id="dailyChallengeList">
+    <p class="muted">No daily goals yet.</p>
+  </div>
+
+  <form id="dailyChallengeForm" class="challenge-form">
+    <h4>Create Daily Goal</h4>
+
+    <label for="dailyTitle">Goal Name</label>
+    <input
+      id="dailyTitle"
+      type="text"
+      placeholder="Example: Write one video script"
+      required
+    >
+
+    <label for="dailyTargetValue">Target Value</label>
+    <input
+      id="dailyTargetValue"
+      type="number"
+      min="0"
+      placeholder="Example: 1"
+      required
+    >
+
+    <label for="dailyMetric">What do you want to track?</label>
+    <select id="dailyMetric" required>
+      <option value="custom">Custom Goal</option>
+      <option value="subscribers">Subscribers</option>
+      <option value="views">Views</option>
+      <option value="shorts">Shorts Uploaded</option>
+      <option value="long_videos">Long Videos Uploaded</option>
+      <option value="likes">Likes</option>
+      <option value="comments">Comments</option>
+      <option value="watch_time">Watch Time (Hours)</option>
+    </select>
+
+    <label for="dailyTrackingMode">Tracking Mode</label>
+    <select id="dailyTrackingMode" required>
+      <option value="manual">Manual Tracking</option>
+      <option value="task_linked">Task-linked Tracking</option>
+      <option value="youtube_sync">YouTube Sync (Coming Soon)</option>
+    </select>
+
+    <label for="dailyStartDate">Start Date</label>
+    <input id="dailyStartDate" type="date" required>
+
+    <label for="dailyDueDate">Due Date</label>
+    <input id="dailyDueDate" type="date" required>
+
+    <button type="submit">CREATE DAILY GOAL</button>
+  </form>
+</article>
+
+</div>
+
+</section>
+      
       <!-- TASK MANAGER -->
 
       <section class="page" id="page-tasks">
