@@ -992,6 +992,86 @@ async function loadChallenges() {
   console.log("VYRALX challenges loaded:", challenges);
 }
 
+function renderChallenges() {
+  const monthly = challenges.filter(c => c.challenge_type === "monthly");
+  const weekly = challenges.filter(c => c.challenge_type === "weekly");
+  const daily = challenges.filter(c => c.challenge_type === "daily");
+
+  const completed = challenges.filter(c => c.status === "completed");
+
+  const monthlyTarget = $("#monthlyTarget");
+  const weeklyCount = $("#weeklyCount");
+  const dailyCount = $("#dailyCount");
+  const completedCount = $("#challengeCompleted");
+
+  if (monthlyTarget) {
+    monthlyTarget.textContent = monthly.length
+      ? Number(monthly[0].target_value).toLocaleString("en-IN")
+      : "Not set";
+  }
+
+  if (weeklyCount) {
+    weeklyCount.textContent = weekly.filter(c => c.status === "active").length;
+  }
+
+  if (dailyCount) {
+    dailyCount.textContent = daily.filter(c => c.status === "active").length;
+  }
+
+  if (completedCount) {
+    completedCount.textContent = completed.length;
+  }
+
+  function createChallengeCard(challenge) {
+    const target = Number(challenge.target_value);
+    const achieved = Number(challenge.achieved_value);
+    const progress = target > 0
+      ? Math.min(100, (achieved / target) * 100)
+      : 0;
+
+    return `
+      <article class="challenge-card">
+        <h4>${escapeHTML(challenge.title)}</h4>
+
+        <p>
+          ${achieved.toLocaleString("en-IN")} /
+          ${target.toLocaleString("en-IN")}
+        </p>
+
+        <div class="milestone-progress">
+          <i style="width:${progress}%"></i>
+        </div>
+
+        <small>${progress.toFixed(1)}% complete</small>
+        <small>Status: ${escapeHTML(challenge.status)}</small>
+        <small>Due: ${escapeHTML(challenge.due_date)}</small>
+      </article>
+    `;
+  }
+
+  const monthlyContent = $("#monthlyChallengeContent");
+  const weeklyList = $("#weeklyChallengeList");
+  const dailyList = $("#dailyChallengeList");
+
+  if (monthlyContent) {
+    monthlyContent.innerHTML = monthly.length
+      ? monthly.map(createChallengeCard).join("")
+      : '<p class="muted">No monthly target created yet.</p>';
+  }
+
+  if (weeklyList) {
+    weeklyList.innerHTML = weekly.length
+      ? weekly.map(createChallengeCard).join("")
+      : '<p class="muted">No weekly challenges yet.</p>';
+  }
+
+  if (dailyList) {
+    dailyList.innerHTML = daily.length
+      ? daily.map(createChallengeCard).join("")
+      : '<p class="muted">No daily goals yet.</p>';
+  }
+}
+
 // =====================================
 // VYRALX CHALLENGE CREATION
 // =====================================
