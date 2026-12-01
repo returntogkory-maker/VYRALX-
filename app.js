@@ -967,6 +967,31 @@ milestoneList.innerHTML = milestones.map((milestone, index) => {
   });
                             }
 
+// =====================================
+// VYRALX CHALLENGE DATA LOADER
+// =====================================
+
+let challenges = [];
+
+async function loadChallenges() {
+  if (!currentUser || !db) return;
+
+  const { data, error } = await db
+    .from("vx_challenges")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Challenge loading error:", error);
+    return;
+  }
+
+  challenges = data || [];
+
+  console.log("VYRALX challenges loaded:", challenges);
+}
+
 async function applySession(session) {
   const user = session?.user || null;
 
