@@ -42,7 +42,7 @@ const pages = {
   longform: "Long-form Intelligence",
   unified: "Unified Intelligence",
   mission: "Mission 100K",
-  challenges: "Challenges",
+    challenges: "Challenges",
   tasks: "Task Manager",
   achievements: "Achievements",
   reports: "Reports"
