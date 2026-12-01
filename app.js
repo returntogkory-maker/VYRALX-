@@ -992,6 +992,99 @@ async function loadChallenges() {
   console.log("VYRALX challenges loaded:", challenges);
 }
 
+// =====================================
+// VYRALX CHALLENGE CREATION
+// =====================================
+
+function setupChallengeForms() {
+  const formConfigs = [
+    {
+      formId: "monthlyChallengeForm",
+      titleId: "monthlyTitle",
+      targetId: "monthlyTargetValue",
+      startId: "monthlyStartDate",
+      dueId: "monthlyDueDate",
+      type: "monthly"
+    },
+    {
+      formId: "weeklyChallengeForm",
+      titleId: "weeklyTitle",
+      targetId: "weeklyTargetValue",
+      startId: "weeklyStartDate",
+      dueId: "weeklyDueDate",
+      type: "weekly"
+    },
+    {
+      formId: "dailyChallengeForm",
+      titleId: "dailyTitle",
+      targetId: "dailyTargetValue",
+      startId: "dailyStartDate",
+      dueId: "dailyDueDate",
+      type: "daily"
+    }
+  ];
+
+  formConfigs.forEach(config => {
+    const form = $("#" + config.formId);
+
+    if (!form || form.dataset.connected === "true") return;
+
+    form.dataset.connected = "true";
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      if (!currentUser || !db) {
+        alert("Please login first.");
+        return;
+      }
+
+      const title = $("#" + config.titleId).value.trim();
+      const target = Number($("#" + config.targetId).value);
+      const startDate = $("#" + config.startId).value;
+      const dueDate = $("#" + config.dueId).value;
+
+      if (
+        !title ||
+        !Number.isSafeInteger(target) ||
+        target < 0 ||
+        !startDate ||
+        !dueDate ||
+        dueDate < startDate
+      ) {
+        alert("Please enter valid challenge details and dates.");
+        return;
+      }
+
+      const challenge = {
+        user_id: currentUser.id,
+        challenge_type: config.type,
+        title: title,
+        target_value: target,
+        achieved_value: 0,
+        start_date: startDate,
+        due_date: dueDate,
+        status: "active"
+      };
+
+      const { error } = await db
+        .from("vx_challenges")
+        .insert([challenge]);
+
+      if (error) {
+        console.error("Challenge save error:", error);
+        alert("Challenge could not be saved. Check the console.");
+        return;
+      }
+
+      form.reset();
+      await loadChallenges();
+
+      alert("Challenge saved successfully!");
+    });
+  });
+}
+
 async function applySession(session) {
   const user = session?.user || null;
 
