@@ -379,4 +379,45 @@ footer span{display:block;float:none;margin-top:7px}
 .achievement-popup button:hover {
   background: rgba(14, 165, 233, 0.3);
 }
+/* =================================
+   VYRALX CHALLENGE CENTRE
+================================= */
 
+#page-challenges {
+  animation: challengeFade 0.35s ease;
+}
+
+#page-challenges .stat {
+  min-height: 115px;
+}
+
+#page-challenges .panel {
+  position: relative;
+  overflow: hidden;
+}
+
+#page-challenges .panel h3 {
+  margin: 10px 0 16px;
+}
+
+#page-challenges .eyebrow.purple {
+  color: #a78bfa;
+}
+
+#monthlyChallengeContent,
+#weeklyChallengeList,
+#dailyChallengeList {
+  padding: 14px 0 4px;
+  min-height: 55px;
+}
+
+@keyframes challengeFade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
