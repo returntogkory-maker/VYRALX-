@@ -1077,32 +1077,41 @@ function renderChallenges() {
 // =====================================
 
 function setupChallengeForms() {
-  const formConfigs = [
-    {
-      formId: "monthlyChallengeForm",
-      titleId: "monthlyTitle",
-      targetId: "monthlyTargetValue",
-      startId: "monthlyStartDate",
-      dueId: "monthlyDueDate",
-      type: "monthly"
-    },
-    {
-      formId: "weeklyChallengeForm",
-      titleId: "weeklyTitle",
-      targetId: "weeklyTargetValue",
-      startId: "weeklyStartDate",
-      dueId: "weeklyDueDate",
-      type: "weekly"
-    },
-    {
-      formId: "dailyChallengeForm",
-      titleId: "dailyTitle",
-      targetId: "dailyTargetValue",
-      startId: "dailyStartDate",
-      dueId: "dailyDueDate",
-      type: "daily"
-    }
-  ];
+  
+const formConfigs = [
+  {
+    formId: "monthlyChallengeForm",
+    titleId: "monthlyTitle",
+    targetId: "monthlyTargetValue",
+    metricId: "monthlyMetric",
+    trackingModeId: "monthlyTrackingMode",
+    startId: "monthlyStartDate",
+    dueId: "monthlyDueDate",
+    type: "monthly"
+  },
+  {
+    formId: "weeklyChallengeForm",
+    titleId: "weeklyTitle",
+    targetId: "weeklyTargetValue",
+    metricId: "weeklyMetric",
+    trackingModeId: "weeklyTrackingMode",
+    startId: "weeklyStartDate",
+    dueId: "weeklyDueDate",
+    type: "weekly"
+  },
+  {
+    formId: "dailyChallengeForm",
+    titleId: "dailyTitle",
+    targetId: "dailyTargetValue",
+    metricId: "dailyMetric",
+    trackingModeId: "dailyTrackingMode",
+    startId: "dailyStartDate",
+    dueId: "dailyDueDate",
+    type: "daily"
+  }
+];
+    
+    
 
   formConfigs.forEach(config => {
     const form = $("#" + config.formId);
