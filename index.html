@@ -563,9 +563,40 @@
     <article class="panel">
       <div class="eyebrow purple">DAILY QUESTS</div>
       <h3>Daily Goals</h3>
-      <div id="dailyChallengeList">
-        <p class="muted">No daily goals yet.</p>
-      </div>
+      
+<div id="dailyChallengeList">
+  <p class="muted">No daily goals yet.</p>
+</div>
+
+<form id="dailyChallengeForm" class="challenge-form">
+  <h4>Create Daily Goal</h4>
+
+  <label for="dailyTitle">Goal Name</label>
+  <input
+    id="dailyTitle"
+    type="text"
+    placeholder="Example: Write one video script"
+    required
+  >
+
+  <label for="dailyTargetValue">Target Value</label>
+  <input
+    id="dailyTargetValue"
+    type="number"
+    min="0"
+    placeholder="Example: 1"
+    required
+  >
+
+  <label for="dailyStartDate">Start Date</label>
+  <input id="dailyStartDate" type="date" required>
+
+  <label for="dailyDueDate">Due Date</label>
+  <input id="dailyDueDate" type="date" required>
+
+  <button type="submit">CREATE DAILY GOAL</button>
+</form>
+      
     </article>
 
   </div>
