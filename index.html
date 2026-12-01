@@ -557,7 +557,14 @@
 
   <form id="weeklyChallengeForm" class="challenge-form">
     <h4>Create Weekly Challenge</h4>
-
+<label for="weeklyPreset">Choose a Preset</label>
+<select id="weeklyPreset">
+  <option value="">Select a preset</option>
+  <option value="weekly_shorts">Upload 5 Shorts</option>
+  <option value="weekly_long">Upload 2 Long Videos</option>
+  <option value="weekly_scripts">Write 5 Scripts</option>
+  <option value="weekly_custom">Custom Weekly Goal</option>
+</select>
     <label for="weeklyTitle">Challenge Name</label>
     <input
       id="weeklyTitle"
