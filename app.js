@@ -1132,7 +1132,8 @@ const formConfigs = [
       const target = Number($("#" + config.targetId).value);
       const startDate = $("#" + config.startId).value;
       const dueDate = $("#" + config.dueId).value;
-
+const metric = $("#" + config.metricId).value;
+const trackingMode = $("#" + config.trackingModeId).value;
       if (
         !title ||
         !Number.isSafeInteger(target) ||
