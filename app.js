@@ -983,8 +983,10 @@ function renderTaskChallengeOptions() {
   if (!select) return;
 
   const activeChallenges = challenges.filter(
-    challenge => challenge.status === "active"
-  );
+  challenge =>
+    challenge.status === "active" &&
+    challenge.tracking_mode === "task_linked"
+);
 
   select.innerHTML =
     '<option value="">No linked challenge</option>' +
