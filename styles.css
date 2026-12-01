@@ -464,3 +464,32 @@ footer span{display:block;float:none;margin-top:7px}
   font-weight: 800;
   cursor: pointer;
 }
+/* CHALLENGE PROGRESS UPDATE */
+
+.challenge-progress-update {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+.challenge-progress-update label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.challenge-progress-update input {
+  width: 100%;
+  padding: 11px;
+  border-radius: 8px;
+}
+
+.challenge-progress-update button {
+  width: 100%;
+  padding: 11px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 700;
+}
