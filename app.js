@@ -922,7 +922,6 @@ if (completedMissions.length > 0) {
   const milestoneList = $("#milestoneList");
 
   if (milestoneList) {
-    milestoneList.innerHTML = 
 milestoneList.innerHTML = milestones.map((milestone, index) => {
   const target = Number(milestone.target_subscribers);
 
