@@ -1409,21 +1409,18 @@ async function initializeAuth() {
       showLogin();
 
       const message = $("#vxAuthMessage");
-
       if (message) {
         message.textContent =
           "Recovery session could not be verified. Please request a fresh reset email.";
       }
+      return;
     }
-
-    return;
   }
 
   if (!recoveryMode) {
     await applySession(data.session);
   }
 }
-
 // =====================================
 // 8. MISSION 100K COUNTDOWN
 // =====================================
