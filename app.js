@@ -1128,6 +1128,21 @@ function renderChallenges() {
 // =====================================
 
 async function updateChallengeProgress(challengeId, newValue) {
+    document.addEventListener("click", event => {
+  const button = event.target.closest(".update-challenge-progress");
+
+  if (!button) return;
+
+  const challengeId = button.dataset.challengeId;
+
+  const input = document.querySelector(
+    `[data-progress-input="${challengeId}"]`
+  );
+
+  if (!input) return;
+
+  updateChallengeProgress(challengeId, input.value);
+});
   if (!currentUser || !db) return;
 
   const challenge = challenges.find(c => c.id === challengeId);
