@@ -1285,7 +1285,7 @@ alert("CANCEL BUTTON CLICK DETECTED");
   const challengeId = button.dataset.challengeId;
 
   if (!currentUser || !db) return;
-
+alert("User: " + !!currentUser + " | Database: " + !!db);
   const confirmed = confirm(
     "Are you sure you want to cancel this challenge?"
   );
