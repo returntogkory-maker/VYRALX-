@@ -1095,6 +1095,79 @@ function renderChallenges() {
 }
 
 // =====================================
+// VYRALX CHALLENGE HISTORY
+// =====================================
+
+function renderChallengeHistory() {
+  const active = [];
+  const completed = [];
+  const missed = [];
+  const cancelled = [];
+
+  const today = new Date();
+  const todayString =
+    `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+
+  challenges.forEach(challenge => {
+    let status = challenge.status;
+
+    if (
+      status === "active" &&
+      challenge.due_date < todayString &&
+      Number(challenge.achieved_value) < Number(challenge.target_value)
+    ) {
+      status = "missed";
+    }
+
+    const item = { ...challenge, displayStatus: status };
+
+    if (status === "completed") completed.push(item);
+    else if (status === "missed") missed.push(item);
+    else if (status === "cancelled") cancelled.push(item);
+    else if (status === "active") active.push(item);
+  });
+
+  const setCount = (id, value) => {
+    const element = $("#" + id);
+    if (element) element.textContent = value;
+  };
+
+  setCount("historyActiveCount", active.length);
+  setCount("historyCompletedCount", completed.length);
+  setCount("historyMissedCount", missed.length);
+  setCount("historyCancelledCount", cancelled.length);
+
+  const historyList = $("#challengeHistoryList");
+  if (!historyList) return;
+
+  const allHistory = [
+    ...active,
+    ...completed,
+    ...missed,
+    ...cancelled
+  ];
+
+  if (allHistory.length === 0) {
+    historyList.innerHTML =
+      '<p class="muted">No challenge history yet.</p>';
+    return;
+  }
+
+  historyList.innerHTML = allHistory.map(challenge => `
+    <article class="challenge-card">
+      <h4>${escapeHTML(challenge.title)}</h4>
+      <p>
+        ${Number(challenge.achieved_value).toLocaleString("en-IN")} /
+        ${Number(challenge.target_value).toLocaleString("en-IN")}
+      </p>
+      <small>Type: ${escapeHTML(challenge.challenge_type)}</small>
+      <small>Status: ${escapeHTML(challenge.displayStatus)}</small>
+      <small>Due: ${escapeHTML(challenge.due_date)}</small>
+    </article>
+  `).join("");
+           }
+
+// =====================================
 // VYRALX CHALLENGE CREATION
 // =====================================
 
