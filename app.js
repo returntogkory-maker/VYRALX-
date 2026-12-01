@@ -534,9 +534,50 @@ document.addEventListener("change", async event => {
   }
 
   task.is_completed = isCompleted;
+
+  // UPDATE LINKED CHALLENGE PROGRESS
+  if (task.challenge_id) {
+    const challenge = challenges.find(
+      item => item.id === task.challenge_id
+    );
+
+    if (
+      challenge &&
+      challenge.tracking_mode === "task_linked" &&
+      ["active", "completed"].includes(challenge.status)
+    ) {
+      const completedTasks = tasks.filter(
+        item =>
+          item.challenge_id === challenge.id &&
+          item.is_completed
+      ).length;
+
+      const newStatus =
+        completedTasks >= Number(challenge.target_value)
+          ? "completed"
+          : "active";
+
+      const { error: progressError } = await db
+        .from("vx_challenges")
+        .update({
+          achieved_value: completedTasks,
+          status: newStatus,
+          updated_at: new Date().toISOString()
+        })
+        .eq("id", challenge.id)
+        .eq("user_id", currentUser.id);
+
+      if (progressError) {
+        console.error("Linked challenge progress error:", progressError);
+        alert("Task saved, but challenge progress could not update.");
+      } else {
+        await loadChallenges();
+      }
+    }
+  }
+
   renderTasks();
 });
-
 document.addEventListener("click", async event => {
   const deleteButton = event.target.closest("[data-task-delete]");
 
