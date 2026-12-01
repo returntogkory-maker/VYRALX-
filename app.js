@@ -488,7 +488,8 @@ if (taskForm) {
         user_id: currentUser.id,
         title,
         task_type: type?.value || "General",
-        is_completed: false
+challenge_id: $("#taskChallenge")?.value || null,
+is_completed: false
       })
       .select()
       .single();
