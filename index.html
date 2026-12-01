@@ -621,7 +621,15 @@
 
   <form id="dailyChallengeForm" class="challenge-form">
     <h4>Create Daily Goal</h4>
-
+<label for="dailyPreset">Choose a Preset</label>
+<select id="dailyPreset">
+  <option value="">Select a preset</option>
+  <option value="daily_script">Write 1 Script</option>
+  <option value="daily_animation">Animate 1 Scene</option>
+  <option value="daily_edit">Edit 1 Video</option>
+  <option value="daily_idea">Generate 3 Ideas</option>
+  <option value="daily_custom">Custom Daily Goal</option>
+</select>
     <label for="dailyTitle">Goal Name</label>
     <input
       id="dailyTitle"
