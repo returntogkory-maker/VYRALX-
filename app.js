@@ -1097,9 +1097,11 @@ function renderChallenges() {
 // =====================================
 // VYRALX CHALLENGE CREATION
 // =====================================
+
 // =====================================
 // VYRALX CHALLENGE PROGRESS UPDATE
 // =====================================
+
 async function updateChallengeProgress(challengeId, newValue) {
   if (!currentUser || !db) return;
 
@@ -1143,23 +1145,12 @@ async function updateChallengeProgress(challengeId, newValue) {
   alert("Challenge progress updated successfully!");
 }
 
+// Challenge progress button listener
 document.addEventListener("click", event => {
   const button = event.target.closest(".update-challenge-progress");
   if (!button) return;
 
   const challengeId = button.dataset.challengeId;
-  const input = document.querySelector(
-    `[data-progress-input="${challengeId}"]`
-  );
-
-  if (!input) return;
-
-  updateChallengeProgress(challengeId, input.value);
-});
-
-  if (!button) return;
-
-  const challengeId = button.dataset.challengeId;
 
   const input = document.querySelector(
     `[data-progress-input="${challengeId}"]`
@@ -1169,86 +1160,49 @@ document.addEventListener("click", event => {
 
   updateChallengeProgress(challengeId, input.value);
 });
-  if (!currentUser || !db) return;
 
-  const challenge = challenges.find(c => c.id === challengeId);
 
-  if (!challenge) {
-    alert("Challenge not found.");
-    return;
-  }
+// =====================================
+// CHALLENGE FORM SETUP
+// =====================================
 
-  const value = Number(newValue);
-
-  if (!Number.isSafeInteger(value) || value < 0) {
-    alert("Please enter a valid progress value.");
-    return;
-  }
-
-  const now = new Date().toISOString();
-
-  const newStatus = value >= Number(challenge.target_value)
-    ? "completed"
-    : "active";
-
-  const { error } = await db
-    .from("vx_challenges")
-    .update({
-      achieved_value: value,
-      status: newStatus,
-      updated_at: now
-    })
-    .eq("id", challengeId)
-    .eq("user_id", currentUser.id);
-
-  if (error) {
-    console.error("Progress update error:", error);
-    alert("Progress update failed.");
-    return;
-  }
-
-  await loadChallenges();
-
-  alert("Challenge progress updated successfully!");
-}
 function setupChallengeForms() {
-  
-const formConfigs = [
-  {
-    formId: "monthlyChallengeForm",
-    titleId: "monthlyTitle",
-    targetId: "monthlyTargetValue",
-    metricId: "monthlyMetric",
-    trackingModeId: "monthlyTrackingMode",
-    startId: "monthlyStartDate",
-    dueId: "monthlyDueDate",
-    type: "monthly"
-  },
-  {
-    formId: "weeklyChallengeForm",
-    titleId: "weeklyTitle",
-    targetId: "weeklyTargetValue",
-    metricId: "weeklyMetric",
-    trackingModeId: "weeklyTrackingMode",
-    startId: "weeklyStartDate",
-    dueId: "weeklyDueDate",
-    type: "weekly"
-  },
-  {
-    formId: "dailyChallengeForm",
-    titleId: "dailyTitle",
-    targetId: "dailyTargetValue",
-    metricId: "dailyMetric",
-    trackingModeId: "dailyTrackingMode",
-    startId: "dailyStartDate",
-    dueId: "dailyDueDate",
-    type: "daily"
-  }
-];
-    
-    
+
+  const formConfigs = [
+    {
+      formId: "monthlyChallengeForm",
+      titleId: "monthlyTitle",
+      targetId: "monthlyTargetValue",
+      metricId: "monthlyMetric",
+      trackingModeId: "monthlyTrackingMode",
+      startId: "monthlyStartDate",
+      dueId: "monthlyDueDate",
+      type: "monthly"
+    },
+    {
+      formId: "weeklyChallengeForm",
+      titleId: "weeklyTitle",
+      targetId: "weeklyTargetValue",
+      metricId: "weeklyMetric",
+      trackingModeId: "weeklyTrackingMode",
+      startId: "weeklyStartDate",
+      dueId: "weeklyDueDate",
+      type: "weekly"
+    },
+    {
+      formId: "dailyChallengeForm",
+      titleId: "dailyTitle",
+      targetId: "dailyTargetValue",
+      metricId: "dailyMetric",
+      trackingModeId: "dailyTrackingMode",
+      startId: "dailyStartDate",
+      dueId: "dailyDueDate",
+      type: "daily"
+    }
+  ];
 
   formConfigs.forEach(config => {
+
     const form = $("#" + config.formId);
 
     if (!form || form.dataset.connected === "true") return;
@@ -1267,8 +1221,9 @@ const formConfigs = [
       const target = Number($("#" + config.targetId).value);
       const startDate = $("#" + config.startId).value;
       const dueDate = $("#" + config.dueId).value;
-const metric = $("#" + config.metricId).value;
-const trackingMode = $("#" + config.trackingModeId).value;
+      const metric = $("#" + config.metricId).value;
+      const trackingMode = $("#" + config.trackingModeId).value;
+
       if (
         !title ||
         !Number.isSafeInteger(target) ||
@@ -1284,8 +1239,8 @@ const trackingMode = $("#" + config.trackingModeId).value;
       const challenge = {
         user_id: currentUser.id,
         challenge_type: config.type,
-            metric_type: metric,
-  tracking_mode: trackingMode,
+        metric_type: metric,
+        tracking_mode: trackingMode,
         title: title,
         target_value: target,
         achieved_value: 0,
@@ -1305,6 +1260,7 @@ const trackingMode = $("#" + config.trackingModeId).value;
       }
 
       form.reset();
+
       await loadChallenges();
 
       alert("Challenge saved successfully!");
@@ -1312,15 +1268,23 @@ const trackingMode = $("#" + config.trackingModeId).value;
   });
 }
 
+
+// =====================================
+// APPLY AUTHENTICATED SESSION
+// =====================================
+
 async function applySession(session) {
+
   const user = session?.user || null;
 
   if (!user) {
     activeUserId = null;
     currentUser = null;
     tasks = [];
+
     renderTasks();
     showLogin();
+
     return;
   }
 
@@ -1330,17 +1294,22 @@ async function applySession(session) {
   currentUser = user;
 
   showWorkspace();
-await loadTasks();
-await loadMissionData();
-await loadChallenges();
+
+  await loadTasks();
+  await loadMissionData();
+  await loadChallenges();
 }
 
+
+// =====================================
+// PASSWORD RECOVERY MARKER
+// =====================================
+
 function hasRecoveryMarker() {
+
   const hash = new URLSearchParams(
     window.location.hash.replace(/^#/, "")
   );
-
-  const query = new URLSearchParams(window.location.search);
 
   return (
     hash.get("type") === "recovery" ||
@@ -1348,7 +1317,13 @@ function hasRecoveryMarker() {
   );
 }
 
+
+// =====================================
+// AUTH INITIALIZATION
+// =====================================
+
 async function initializeAuth() {
+
   if (!window.supabase) {
     alert("Supabase library not found. Check index.html.");
     return;
@@ -1364,6 +1339,7 @@ async function initializeAuth() {
   db.auth.onAuthStateChange((event, session) => {
 
     if (event === "PASSWORD_RECOVERY") {
+
       recoveryMode = true;
       currentUser = session?.user || null;
       activeUserId = currentUser?.id || null;
@@ -1378,8 +1354,11 @@ async function initializeAuth() {
     }
 
     if (event === "SIGNED_OUT") {
+
       recoveryMode = false;
+
       queueMicrotask(() => applySession(null));
+
       return;
     }
 
@@ -1388,6 +1367,7 @@ async function initializeAuth() {
         applySession(session);
       }
     });
+
   });
 
   const { data, error } = await db.auth.getSession();
@@ -1399,19 +1379,26 @@ async function initializeAuth() {
   }
 
   if (hasRecoveryMarker()) {
+
     if (data.session?.user) {
+
       recoveryMode = true;
       currentUser = data.session.user;
       activeUserId = currentUser.id;
+
       createRecoveryScreen();
+
     } else {
+
       showLogin();
 
       const message = $("#vxAuthMessage");
+
       if (message) {
         message.textContent =
           "Recovery session could not be verified. Please request a fresh reset email.";
       }
+
       return;
     }
   }
@@ -1420,13 +1407,16 @@ async function initializeAuth() {
     await applySession(data.session);
   }
 }
+
+
 // =====================================
-// 8. MISSION 100K COUNTDOWN
+// MISSION 100K COUNTDOWN
 // =====================================
 
 function startMissionCountdown() {
+
   const display = $("#missionCountdown");
-    
+
   if (!display) return;
 
   const targetTime = new Date(
@@ -1434,6 +1424,7 @@ function startMissionCountdown() {
   ).getTime();
 
   function updateCountdown() {
+
     const remaining = Math.max(0, targetTime - Date.now());
 
     const days = Math.floor(
@@ -1458,24 +1449,30 @@ function startMissionCountdown() {
       `${String(seconds).padStart(2, "0")} SECONDS`;
 
     if (remaining <= 0) {
+
       clearInterval(countdownInterval);
+
       display.textContent =
         "0 DAYS  00 HOURS  00 MINUTES  00 SECONDS";
     }
   }
 
   updateCountdown();
+
   countdownInterval = setInterval(updateCountdown, 1000);
 }
 
+
 // =====================================
-// 9. REPORT EXPORT
+// REPORT EXPORT
 // =====================================
 
 const exportBtn = $("#exportBtn");
 
 if (exportBtn) {
+
   exportBtn.addEventListener("click", () => {
+
     const report = [
       "VYRALX — CREATOR COMMAND CENTRE",
       "TASK REPORT",
@@ -1498,7 +1495,9 @@ if (exportBtn) {
     link.download = "VYRALX-report.txt";
 
     document.body.appendChild(link);
+
     link.click();
+
     link.remove();
 
     setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -1508,13 +1507,20 @@ if (exportBtn) {
     if (status) {
       status.textContent = "Report exported successfully.";
     }
+
   });
 }
 
+
 // =====================================
-// 10. START VYRALX
+// START VYRALX
 // =====================================
+
 renderTasks();
 startMissionCountdown();
 setupChallengeForms();
 initializeAuth();
+
+
+
+      
