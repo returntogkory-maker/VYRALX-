@@ -1744,6 +1744,7 @@ if (exportBtn) {
 
 renderTasks();
 startMissionCountdown();
+setupChallengePresets();
 setupChallengeForms();
 initializeAuth();
 
