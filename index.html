@@ -500,6 +500,24 @@
   >
 
   <label for="monthlyTargetValue">Target Value</label>
+  <label for="monthlyMetric">What do you want to track?</label>
+<select id="monthlyMetric" required>
+  <option value="custom">Custom Goal</option>
+  <option value="subscribers">Subscribers</option>
+  <option value="views">Views</option>
+  <option value="shorts">Shorts Uploaded</option>
+  <option value="long_videos">Long Videos Uploaded</option>
+  <option value="likes">Likes</option>
+  <option value="comments">Comments</option>
+  <option value="watch_time">Watch Time (Hours)</option>
+</select>
+
+<label for="monthlyTrackingMode">Tracking Mode</label>
+<select id="monthlyTrackingMode" required>
+  <option value="manual">Manual Tracking</option>
+  <option value="task_linked">Task-linked Tracking</option>
+  <option value="youtube_sync">YouTube Sync (Coming Soon)</option>
+</select>
   <input
     id="monthlyTargetValue"
     type="number"
