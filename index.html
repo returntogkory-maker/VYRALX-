@@ -490,7 +490,14 @@
 
 <form id="monthlyChallengeForm" class="challenge-form">
   <h4>Create Monthly Target</h4>
-
+<label for="monthlyPreset">Choose a Preset</label>
+<select id="monthlyPreset">
+  <option value="">Select a preset</option>
+  <option value="monthly_shorts">Upload 30 Shorts</option>
+  <option value="monthly_long">Upload 12 Long Videos</option>
+  <option value="monthly_views">Reach 100K Views</option>
+  <option value="monthly_custom">Custom Monthly Goal</option>
+</select>
   <label for="monthlyTitle">Target Name</label>
   <input
     id="monthlyTitle"
