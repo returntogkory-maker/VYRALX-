@@ -988,7 +988,7 @@ async function loadChallenges() {
   }
 
   challenges = data || [];
-
+renderChallenges();
   console.log("VYRALX challenges loaded:", challenges);
 }
 
