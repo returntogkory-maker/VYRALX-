@@ -1281,11 +1281,9 @@ document.addEventListener("click", event => {
 document.addEventListener("click", async event => {
   const button = event.target.closest(".cancel-challenge-btn");
   if (!button) return;
-alert("CANCEL BUTTON CLICK DETECTED");
   const challengeId = button.dataset.challengeId;
 
   if (!currentUser || !db) return;
-alert("User: " + !!currentUser + " | Database: " + !!db);
   const confirmed = confirm(
     "Are you sure you want to cancel this challenge?"
   );
