@@ -1198,6 +1198,15 @@ function renderChallengeHistory() {
       <small>Type: ${escapeHTML(challenge.challenge_type)}</small>
       <small>Status: ${escapeHTML(challenge.displayStatus)}</small>
       <small>Due: ${escapeHTML(challenge.due_date)}</small>
+      ${challenge.displayStatus === "active" ? `
+  <button
+    type="button"
+    class="cancel-challenge-btn"
+    data-challenge-id="${escapeHTML(challenge.id)}"
+  >
+    CANCEL CHALLENGE
+  </button>
+` : ""}
     </article>
   `).join("");
            }
