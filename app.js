@@ -973,6 +973,26 @@ milestoneList.innerHTML = milestones.map((milestone, index) => {
 let challenges = [];
 
 async function loadChallenges() {
+    // =====================================
+// TASK CHALLENGE DROPDOWN
+// =====================================
+
+function renderTaskChallengeOptions() {
+  const select = $("#taskChallenge");
+  if (!select) return;
+
+  const activeChallenges = challenges.filter(
+    challenge => challenge.status === "active"
+  );
+
+  select.innerHTML =
+    '<option value="">No linked challenge</option>' +
+    activeChallenges.map(challenge => `
+      <option value="${escapeHTML(challenge.id)}">
+        ${escapeHTML(challenge.title)}
+      </option>
+    `).join("");
+}
   if (!currentUser || !db) return;
 
   const { data, error } = await db
