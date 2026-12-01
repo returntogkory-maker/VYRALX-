@@ -1043,6 +1043,7 @@ if (overdueChallenges.length > 0) {
   challenges = data || [];
 renderChallenges();
     renderChallengeHistory();
+    renderTaskChallengeOptions();
   console.log("VYRALX challenges loaded:", challenges);
 }
 
