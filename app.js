@@ -1278,6 +1278,41 @@ document.addEventListener("click", event => {
   updateChallengeProgress(challengeId, input.value);
 });
 
+document.addEventListener("click", async event => {
+  const button = event.target.closest(".cancel-challenge-btn");
+  if (!button) return;
+
+  const challengeId = button.dataset.challengeId;
+
+  if (!currentUser || !db) return;
+
+  const confirmed = confirm(
+    "Are you sure you want to cancel this challenge?"
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await db
+    .from("vx_challenges")
+    .update({
+      status: "cancelled",
+      updated_at: new Date().toISOString()
+    })
+    .eq("id", challengeId)
+    .eq("user_id", currentUser.id)
+    .eq("status", "active");
+
+  if (error) {
+    console.error("Challenge cancellation error:", error);
+    alert("Challenge cancellation failed.");
+    return;
+  }
+
+  await loadChallenges();
+
+  alert("Challenge cancelled successfully!");
+});
+
 
 // =====================================
 // CHALLENGE FORM SETUP
