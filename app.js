@@ -596,6 +596,56 @@ if (longAnalyticsForm) {
     });
   });
 }
+// =====================================
+// SUBSCRIBER SNAPSHOT - SUPABASE SAVE
+// =====================================
+
+const subscriberSnapshotForm = $("#subscriberSnapshotForm");
+
+if (subscriberSnapshotForm) {
+  subscriberSnapshotForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!currentUser || !db) {
+      alert("Please log in first.");
+      return;
+    }
+
+    const button = subscriberSnapshotForm.querySelector('button[type="submit"]');
+    const subscriberCount = Number($("#subscriberCount").value);
+
+    if (!Number.isInteger(subscriberCount) || subscriberCount < 0) {
+      alert("Enter a valid subscriber count.");
+      return;
+    }
+
+    button.disabled = true;
+
+    try {
+      const { error } = await db
+        .from("vx_subscriber_snapshots")
+        .insert({
+          user_id: currentUser.id,
+          subscriber_count: subscriberCount,
+          source: "manual"
+        });
+
+      if (error) {
+        alert("Could not save snapshot: " + error.message);
+        return;
+      }
+
+      subscriberSnapshotForm.reset();
+      alert("Subscriber snapshot saved successfully!");
+
+    } catch (error) {
+      alert("Something went wrong: " + error.message);
+
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
 document.addEventListener("change", async event => {
   const checkbox = event.target.closest("[data-task-check]");
   if (!checkbox || !currentUser) return;
