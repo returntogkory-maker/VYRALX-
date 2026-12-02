@@ -597,6 +597,109 @@ if (longAnalyticsForm) {
   });
 }
 // =====================================
+// SUBSCRIBER GROWTH ANALYTICS
+// =====================================
+
+async function loadSubscriberGrowth() {
+  const summary = $("#subscriberGrowthSummary");
+  const history = $("#subscriberHistory");
+
+  if (!currentUser || !db || !summary || !history) return;
+
+  summary.innerHTML = "<p>Loading subscriber analytics...</p>";
+  history.innerHTML = "";
+
+  try {
+    const { data, error } = await db
+      .from("vx_subscriber_snapshots")
+      .select("subscriber_count, source, recorded_at")
+      .eq("user_id", currentUser.id)
+      .order("recorded_at", { ascending: false })
+      .limit(100);
+
+    if (error) throw error;
+
+    const snapshots = data || [];
+
+    if (!snapshots.length) {
+      summary.innerHTML = "<p>No subscriber snapshots recorded yet.</p>";
+      history.innerHTML = "";
+      return;
+    }
+
+    const latest = snapshots[0];
+    const latestDate = new Date(latest.recorded_at);
+
+    function calculateGrowth(days) {
+      const cutoff = latestDate.getTime() - days * 24 * 60 * 60 * 1000;
+
+      const previous = snapshots.find(snapshot =>
+        new Date(snapshot.recorded_at).getTime() <= cutoff
+      );
+
+      if (!previous) return "Need more history";
+
+      const difference =
+        Number(latest.subscriber_count) -
+        Number(previous.subscriber_count);
+
+      return `${difference > 0 ? "+" : ""}${difference}`;
+    }
+
+    summary.innerHTML = `
+      <div style="margin-top:20px;padding:16px;border:1px solid #51466f;border-radius:12px;">
+        <small>CURRENT SUBSCRIBERS</small>
+        <h2>${Number(latest.subscriber_count).toLocaleString("en-IN")}</h2>
+        <small>Latest recorded snapshot</small>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-top:12px;">
+        <div class="panel">
+          <small>24-HOUR GROWTH</small>
+          <h3>${calculateGrowth(1)}</h3>
+        </div>
+
+        <div class="panel">
+          <small>7-DAY GROWTH</small>
+          <h3>${calculateGrowth(7)}</h3>
+        </div>
+
+        <div class="panel">
+          <small>30-DAY GROWTH</small>
+          <h3>${calculateGrowth(30)}</h3>
+        </div>
+      </div>
+
+      <small style="display:block;margin-top:10px;color:#a6a8bd;">
+        Growth is calculated against the latest snapshot at least 24 hours, 7 days or 30 days older.
+      </small>
+    `;
+
+    history.innerHTML = `
+      <h3 style="margin-top:24px;">Subscriber History</h3>
+
+      ${snapshots.slice(0, 10).map(snapshot => `
+        <div style="display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #343650;">
+          <div>
+            <strong>${Number(snapshot.subscriber_count).toLocaleString("en-IN")}</strong>
+            <small style="display:block;color:#a6a8bd;">
+              ${escapeHTML(snapshot.source || "manual")}
+            </small>
+          </div>
+
+          <small style="text-align:right;color:#a6a8bd;">
+            ${new Date(snapshot.recorded_at).toLocaleString("en-IN")}
+          </small>
+        </div>
+      `).join("")}
+    `;
+
+  } catch (error) {
+    console.error("Subscriber analytics error:", error);
+    summary.innerHTML = "<p>Could not load subscriber analytics.</p>";
+  }
+}
+// =====================================
 // SUBSCRIBER SNAPSHOT - SUPABASE SAVE
 // =====================================
 
