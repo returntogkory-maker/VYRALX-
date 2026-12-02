@@ -197,6 +197,33 @@
           <div class="check-row">04 <span>Likes, comments, shares and subscribers gained</span><b>Review</b></div>
           <div class="check-row">05 <span>Traffic source and time since publish</span><b>Review</b></div>
         </article>
+        <article class="panel">
+  <h3>Add Shorts Analytics</h3>
+
+  <form id="shortAnalyticsForm">
+
+    <label>Video Title</label>
+    <input type="text" id="shortVideoTitle" required>
+
+    <label>Video ID (Optional)</label>
+    <input type="text" id="shortVideoId">
+
+    <label>Views</label>
+    <input type="number" id="shortViews" min="0" value="0" required>
+
+    <label>Likes</label>
+    <input type="number" id="shortLikes" min="0" value="0" required>
+
+    <label>Comments</label>
+    <input type="number" id="shortComments" min="0" value="0" required>
+
+    <label>Average View Duration (Seconds)</label>
+    <input type="number" id="shortAVD" min="0" step="0.01" value="0">
+
+    <button type="submit">Save Shorts Analytics</button>
+
+  </form>
+        </article>
       </section>
 
       <!-- LONG FORM INTELLIGENCE -->
