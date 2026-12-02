@@ -739,8 +739,10 @@ if (subscriberSnapshotForm) {
       }
 
       subscriberSnapshotForm.reset();
-      alert("Subscriber snapshot saved successfully!");
 
+await loadSubscriberGrowth();
+
+alert("Subscriber snapshot saved successfully!");
     } catch (error) {
       alert("Something went wrong: " + error.message);
 
