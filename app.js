@@ -1830,9 +1830,10 @@ async function applySession(session) {
 
   showWorkspace();
 
-  await loadTasks();
+    await loadTasks();
   await loadMissionData();
   await loadChallenges();
+  await loadSubscriberGrowth();
 }
 
 
