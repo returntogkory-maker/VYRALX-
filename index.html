@@ -115,7 +115,28 @@
             <span class="muted">Not guaranteed until backend</span>
           </article>
         </div>
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">SUBSCRIBER TRACKING</div>
+              <h3>Daily Subscriber Snapshot</h3>
+            </div>
+            <span class="pill">MANUAL ENTRY</span>
+          </div>
 
+          <form id="subscriberSnapshotForm">
+            <label for="subscriberCount">Current Subscriber Count</label>
+            <input
+              type="number"
+              id="subscriberCount"
+              min="0"
+              placeholder="Enter subscriber count"
+              required
+            >
+
+            <button type="submit">Save Subscriber Snapshot</button>
+          </form>
+        </article>
         <div class="two-col">
 
           <article class="panel">
