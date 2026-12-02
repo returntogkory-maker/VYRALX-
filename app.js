@@ -507,6 +507,149 @@ is_completed: false
   });
 }
 // =====================================
+// SHORTS INTELLIGENCE DASHBOARD
+// =====================================
+
+async function loadShortsIntelligence() {
+  const summary = $("#shortsIntelligenceSummary");
+  const history = $("#shortsPerformanceHistory");
+
+  if (!currentUser || !db || !summary || !history) return;
+
+  summary.innerHTML = "<p>Loading Shorts Intelligence...</p>";
+  history.innerHTML = "";
+
+  try {
+    const { data, error } = await db
+      .from("vx_analytics_snapshots")
+      .select("video_title, video_id, views, likes, comments, average_view_duration, recorded_at")
+      .eq("user_id", currentUser.id)
+      .eq("content_type", "shorts")
+      .order("recorded_at", { ascending: false })
+      .limit(100);
+
+    if (error) throw error;
+
+    const shorts = data || [];
+
+    if (!shorts.length) {
+      summary.innerHTML = "<p>No Shorts analytics recorded yet. Add your first Short above.</p>";
+      history.innerHTML = "";
+      return;
+    }
+
+    const totalViews = shorts.reduce(
+      (sum, item) => sum + Number(item.views || 0), 0
+    );
+
+    const totalLikes = shorts.reduce(
+      (sum, item) => sum + Number(item.likes || 0), 0
+    );
+
+    const totalComments = shorts.reduce(
+      (sum, item) => sum + Number(item.comments || 0), 0
+    );
+
+    const averageAVD = shorts.reduce(
+      (sum, item) => sum + Number(item.average_view_duration || 0), 0
+    ) / shorts.length;
+
+    const engagementRate = totalViews > 0
+      ? ((totalLikes + totalComments) / totalViews) * 100
+      : 0;
+
+    const rankedShorts = [...shorts].sort(
+      (a, b) => Number(b.views || 0) - Number(a.views || 0)
+    );
+
+    const best = rankedShorts[0];
+    const lowest = rankedShorts[rankedShorts.length - 1];
+
+    summary.innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:18px;">
+
+        <div class="panel">
+          <small>TOTAL VIEWS</small>
+          <h2>${totalViews.toLocaleString("en-IN")}</h2>
+        </div>
+
+        <div class="panel">
+          <small>TOTAL LIKES</small>
+          <h2>${totalLikes.toLocaleString("en-IN")}</h2>
+        </div>
+
+        <div class="panel">
+          <small>TOTAL COMMENTS</small>
+          <h2>${totalComments.toLocaleString("en-IN")}</h2>
+        </div>
+
+        <div class="panel">
+          <small>AVERAGE AVD</small>
+          <h2>${averageAVD.toFixed(2)}s</h2>
+        </div>
+
+        <div class="panel">
+          <small>ENGAGEMENT RATE</small>
+          <h2>${engagementRate.toFixed(2)}%</h2>
+        </div>
+
+        <div class="panel">
+          <small>SHORTS TRACKED</small>
+          <h2>${shorts.length}</h2>
+        </div>
+
+      </div>
+
+      <div class="panel" style="margin-top:14px;">
+        <h3>Performance Leaders</h3>
+
+        <p>
+          <strong>Best-performing:</strong>
+          ${escapeHTML(best.video_title)}
+          — ${Number(best.views || 0).toLocaleString("en-IN")} views
+        </p>
+
+        <p>
+          <strong>Lowest-performing:</strong>
+          ${escapeHTML(lowest.video_title)}
+          — ${Number(lowest.views || 0).toLocaleString("en-IN")} views
+        </p>
+
+        <small class="muted">
+          Ranking is based on views among the latest ${shorts.length} saved records.
+        </small>
+      </div>
+    `;
+
+    history.innerHTML = `
+      <h3 style="margin-top:24px;">Shorts Performance History</h3>
+
+      ${shorts.slice(0, 10).map(item => `
+        <div style="padding:14px 0;border-bottom:1px solid #343650;">
+
+          <strong>${escapeHTML(item.video_title)}</strong>
+
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;">
+            <small>Views<br><strong>${Number(item.views || 0).toLocaleString("en-IN")}</strong></small>
+            <small>Likes<br><strong>${Number(item.likes || 0).toLocaleString("en-IN")}</strong></small>
+            <small>Comments<br><strong>${Number(item.comments || 0).toLocaleString("en-IN")}</strong></small>
+          </div>
+
+          <small class="muted" style="display:block;margin-top:8px;">
+            AVD: ${Number(item.average_view_duration || 0).toFixed(2)}s
+            · ${new Date(item.recorded_at).toLocaleString("en-IN")}
+          </small>
+
+        </div>
+      `).join("")}
+    `;
+
+  } catch (error) {
+    console.error("Shorts Intelligence error:", error);
+    summary.innerHTML = "<p>Could not load Shorts Intelligence.</p>";
+  }
+}
+// =====================================
 // ANALYTICS FORM - SUPABASE SAVE
 // =====================================
 
