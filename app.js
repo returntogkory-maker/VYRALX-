@@ -506,7 +506,96 @@ is_completed: false
     renderTasks();
   });
 }
+// =====================================
+// ANALYTICS FORM - SUPABASE SAVE
+// =====================================
 
+async function saveAnalyticsForm(event, contentType, fields) {
+  event.preventDefault();
+
+  if (!currentUser || !db) {
+    alert("Please log in first.");
+    return;
+  }
+
+  const form = event.currentTarget;
+  const button = form.querySelector('button[type="submit"]');
+
+  if (button) button.disabled = true;
+
+  const payload = {
+    user_id: currentUser.id,
+    content_type: contentType,
+    video_title: $(fields.title).value.trim(),
+    video_id: $(fields.videoId).value.trim() || null,
+    views: Number($(fields.views).value || 0),
+    likes: Number($(fields.likes).value || 0),
+    comments: Number($(fields.comments).value || 0),
+    watch_time_hours: Number(fields.watchTime ? $(fields.watchTime).value || 0 : 0),
+    average_view_duration: Number($(fields.avd).value || 0),
+    impressions: Number(fields.impressions ? $(fields.impressions).value || 0 : 0),
+    click_through_rate: Number(fields.ctr ? $(fields.ctr).value || 0 : 0)
+  };
+
+  try {
+    const { error } = await db
+      .from("vx_analytics_snapshots")
+      .insert(payload);
+
+    if (error) {
+      alert("Could not save analytics: " + error.message);
+      return;
+    }
+
+    form.reset();
+    alert("Analytics saved successfully!");
+
+  } catch (error) {
+    alert("Something went wrong: " + error.message);
+
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+
+// SHORTS ANALYTICS
+
+const shortAnalyticsForm = $("#shortAnalyticsForm");
+
+if (shortAnalyticsForm) {
+  shortAnalyticsForm.addEventListener("submit", event => {
+    saveAnalyticsForm(event, "shorts", {
+      title: "#shortVideoTitle",
+      videoId: "#shortVideoId",
+      views: "#shortViews",
+      likes: "#shortLikes",
+      comments: "#shortComments",
+      avd: "#shortAVD"
+    });
+  });
+}
+
+
+// LONG-FORM ANALYTICS
+
+const longAnalyticsForm = $("#longAnalyticsForm");
+
+if (longAnalyticsForm) {
+  longAnalyticsForm.addEventListener("submit", event => {
+    saveAnalyticsForm(event, "long_form", {
+      title: "#longVideoTitle",
+      videoId: "#longVideoId",
+      views: "#longViews",
+      likes: "#longLikes",
+      comments: "#longComments",
+      watchTime: "#longWatchTime",
+      avd: "#longAVD",
+      impressions: "#longImpressions",
+      ctr: "#longCTR"
+    });
+  });
+}
 document.addEventListener("change", async event => {
   const checkbox = event.target.closest("[data-task-check]");
   if (!checkbox || !currentUser) return;
