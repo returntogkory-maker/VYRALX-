@@ -690,8 +690,12 @@ async function saveAnalyticsForm(event, contentType, fields) {
       return;
     }
 
-    form.reset();
-    alert("Analytics saved successfully!");
+    if (contentType === "shorts") {
+  await loadShortsIntelligence();
+}
+
+form.reset();
+alert("Analytics saved successfully!");
 
   } catch (error) {
     alert("Something went wrong: " + error.message);
