@@ -810,6 +810,42 @@ const avdWarnings = videos
 
       </div>
 
+      ${avdWarnings.length ? `
+        <div class="panel" style="margin-top:14px;border:1px solid #f59e0b;">
+          <h3>⚠️ AVD Consistency Warning</h3>
+
+          <p>
+            Manually entered AVD and calculated AVD do not closely match.
+            Please review the saved analytics values.
+          </p>
+
+          ${avdWarnings.map(item => `
+            <div style="padding:12px 0;border-bottom:1px solid #343650;">
+              <strong>${escapeHTML(item.title)}</strong>
+
+              <p>
+                Entered AVD:
+                ${item.enteredAVD.toFixed(2)}s
+              </p>
+
+              <p>
+                Calculated AVD:
+                ${item.calculatedAVD.toFixed(2)}s
+              </p>
+
+              <small class="muted">
+                Difference: ${item.difference.toFixed(2)}s
+              </small>
+            </div>
+          `).join("")}
+
+          <small class="muted">
+            This is a consistency check, not an automatic correction.
+            Differences may also occur when metrics use different reporting periods.
+          </small>
+        </div>
+      ` : ""}
+      
       <div class="panel" style="margin-top:14px;">
         <h3>Performance Leaders</h3>
 
