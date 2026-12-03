@@ -1027,6 +1027,219 @@ async function loadUnifiedIntelligence() {
   }
 }
 // =====================================
+// PERFORMANCE TRENDS & COMPARISONS
+// =====================================
+
+async function loadPerformanceTrends() {
+  const container = $("#performanceTrendsDashboard");
+
+  if (!currentUser || !db || !container) return;
+
+  container.innerHTML = "<p>Loading Performance Trends...</p>";
+
+  try {
+    const { data, error } = await db
+      .from("vx_analytics_snapshots")
+      .select(`
+        video_title,
+        content_type,
+        views,
+        likes,
+        comments,
+        recorded_at
+      `)
+      .eq("user_id", currentUser.id)
+      .in("content_type", ["shorts", "long_form"])
+      .order("recorded_at", { ascending: false })
+      .limit(200);
+
+    if (error) throw error;
+
+    const records = data || [];
+
+    if (!records.length) {
+      container.innerHTML =
+        "<p>No performance data available yet.</p>";
+      return;
+    }
+
+    // Group records by recorded date
+    const dailyData = {};
+
+    records.forEach(item => {
+      if (!item.recorded_at) return;
+
+      const date = item.recorded_at.slice(0, 10);
+
+      if (!dailyData[date]) {
+        dailyData[date] = {
+          views: 0,
+          likes: 0,
+          records: 0
+        };
+      }
+
+      dailyData[date].views += Number(item.views || 0);
+      dailyData[date].likes += Number(item.likes || 0);
+      dailyData[date].records += 1;
+    });
+
+    const dates = Object.keys(dailyData)
+      .sort()
+      .slice(-7);
+
+    const maxViews = Math.max(
+      1,
+      ...dates.map(date => dailyData[date].views)
+    );
+
+    const maxLikes = Math.max(
+      1,
+      ...dates.map(date => dailyData[date].likes)
+    );
+
+    const shorts = records.filter(
+      item => item.content_type === "shorts"
+    );
+
+    const longform = records.filter(
+      item => item.content_type === "long_form"
+    );
+
+    const getViews = items => items.reduce(
+      (sum, item) => sum + Number(item.views || 0), 0
+    );
+
+    const shortsViews = getViews(shorts);
+    const longformViews = getViews(longform);
+
+    const totalFormatViews = shortsViews + longformViews;
+
+    const shortsShare = totalFormatViews > 0
+      ? (shortsViews / totalFormatViews) * 100
+      : 0;
+
+    const longformShare = totalFormatViews > 0
+      ? (longformViews / totalFormatViews) * 100
+      : 0;
+
+    const renderBars = (field, maximum, suffix) => {
+      return dates.map(date => {
+        const value = dailyData[date][field];
+        const width = (value / maximum) * 100;
+
+        return `
+          <div style="margin:14px 0;">
+
+            <div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:6px;">
+              <small>${new Date(date + "T12:00:00").toLocaleDateString("en-IN")}</small>
+              <strong>${value.toLocaleString("en-IN")}${suffix}</strong>
+            </div>
+
+            <div style="height:9px;background:#25283a;border-radius:20px;overflow:hidden;">
+              <div style="height:100%;width:${width}%;background:#8b7cff;border-radius:20px;"></div>
+            </div>
+
+          </div>
+        `;
+      }).join("");
+    };
+
+    container.innerHTML = `
+      <div class="panel" style="margin-top:18px;">
+
+        <h3>Daily Recorded Views Trend</h3>
+
+        ${renderBars("views", maxViews, "")}
+
+        <small class="muted">
+          Based on up to seven recent dates containing saved analytics.
+        </small>
+
+      </div>
+
+      <div class="panel" style="margin-top:14px;">
+
+        <h3>Daily Recorded Likes Trend</h3>
+
+        ${renderBars("likes", maxLikes, "")}
+
+      </div>
+
+      <div class="panel" style="margin-top:14px;">
+
+        <h3>Format Performance Comparison</h3>
+
+        <p>
+          <strong>Shorts:</strong>
+          ${shortsViews.toLocaleString("en-IN")} views
+          (${shortsShare.toFixed(2)}%)
+        </p>
+
+        <div style="height:10px;background:#25283a;border-radius:20px;overflow:hidden;">
+          <div style="height:100%;width:${shortsShare}%;background:#8b7cff;"></div>
+        </div>
+
+        <p style="margin-top:18px;">
+          <strong>Long-form:</strong>
+          ${longformViews.toLocaleString("en-IN")} views
+          (${longformShare.toFixed(2)}%)
+        </p>
+
+        <div style="height:10px;background:#25283a;border-radius:20px;overflow:hidden;">
+          <div style="height:100%;width:${longformShare}%;background:#38bdf8;"></div>
+        </div>
+
+      </div>
+
+      <div class="panel" style="margin-top:14px;">
+
+        <h3>Recent Analytics Records</h3>
+
+        ${records.slice(0, 10).map(item => `
+          <div style="padding:12px 0;border-bottom:1px solid #343650;">
+
+            <strong>${escapeHTML(item.video_title)}</strong>
+
+            <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:7px;">
+
+              <small>
+                ${item.content_type === "shorts" ? "Shorts" : "Long-form"}
+              </small>
+
+              <small>
+                ${Number(item.views || 0).toLocaleString("en-IN")} views
+              </small>
+
+              <small>
+                ${Number(item.likes || 0).toLocaleString("en-IN")} likes
+              </small>
+
+              <small>
+                ${Number(item.comments || 0).toLocaleString("en-IN")} comments
+              </small>
+
+            </div>
+
+          </div>
+        `).join("")}
+
+      </div>
+
+      <p class="muted" style="margin-top:12px;">
+        These charts show saved snapshot values, not daily view gains.
+        Repeated snapshots can count the same video's cumulative views more than once.
+      </p>
+    `;
+
+  } catch (error) {
+    console.error("Performance Trends error:", error);
+
+    container.innerHTML =
+      "<p>Could not load Performance Trends.</p>";
+  }
+}
+// =====================================
 // ANALYTICS FORM - SUPABASE SAVE
 // =====================================
 
