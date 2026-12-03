@@ -1979,8 +1979,9 @@ async function applySession(session) {
 
     await loadTasks();
   await loadMissionData();
-  await loadChallenges();
+    await loadChallenges();
   await loadSubscriberGrowth();
+  await loadShortsIntelligence();
 }
 
 
