@@ -855,6 +855,178 @@ async function loadLongformIntelligence() {
   }
               }
 // =====================================
+// UNIFIED CHANNEL INTELLIGENCE
+// =====================================
+
+async function loadUnifiedIntelligence() {
+  const summary = $("#unifiedIntelligenceSummary");
+  const comparison = $("#unifiedFormatComparison");
+
+  if (!currentUser || !db || !summary || !comparison) return;
+
+  summary.innerHTML = "<p>Loading Unified Intelligence...</p>";
+  comparison.innerHTML = "";
+
+  try {
+    const { data, error } = await db
+      .from("vx_analytics_snapshots")
+      .select(`
+        video_title,
+        content_type,
+        views,
+        likes,
+        comments,
+        average_view_duration,
+        recorded_at
+      `)
+      .eq("user_id", currentUser.id)
+      .in("content_type", ["shorts", "long_form"])
+      .order("recorded_at", { ascending: false })
+      .limit(200);
+
+    if (error) throw error;
+
+    const records = data || [];
+
+    if (!records.length) {
+      summary.innerHTML =
+        "<p>No analytics recorded yet. Add Shorts or Long-form analytics first.</p>";
+      comparison.innerHTML = "";
+      return;
+    }
+
+    const shorts = records.filter(
+      item => item.content_type === "shorts"
+    );
+
+    const longform = records.filter(
+      item => item.content_type === "long_form"
+    );
+
+    const getTotal = (items, field) =>
+      items.reduce(
+        (sum, item) => sum + Number(item[field] || 0), 0
+      );
+
+    const totalViews = getTotal(records, "views");
+    const totalLikes = getTotal(records, "likes");
+    const totalComments = getTotal(records, "comments");
+
+    const engagementRate = totalViews > 0
+      ? ((totalLikes + totalComments) / totalViews) * 100
+      : 0;
+
+    const averageAVD = records.reduce(
+      (sum, item) => sum + Number(item.average_view_duration || 0), 0
+    ) / records.length;
+
+    const bestShort = [...shorts].sort(
+      (a, b) => Number(b.views || 0) - Number(a.views || 0)
+    )[0];
+
+    const bestLongform = [...longform].sort(
+      (a, b) => Number(b.views || 0) - Number(a.views || 0)
+    )[0];
+
+    summary.innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:18px;">
+
+        <div class="panel">
+          <small>COMBINED VIEWS</small>
+          <h2>${totalViews.toLocaleString("en-IN")}</h2>
+        </div>
+
+        <div class="panel">
+          <small>COMBINED LIKES</small>
+          <h2>${totalLikes.toLocaleString("en-IN")}</h2>
+        </div>
+
+        <div class="panel">
+          <small>COMBINED COMMENTS</small>
+          <h2>${totalComments.toLocaleString("en-IN")}</h2>
+        </div>
+
+        <div class="panel">
+          <small>ENGAGEMENT RATE</small>
+          <h2>${engagementRate.toFixed(2)}%</h2>
+        </div>
+
+        <div class="panel">
+          <small>AVERAGE AVD</small>
+          <h2>${averageAVD.toFixed(2)}s</h2>
+        </div>
+
+        <div class="panel">
+          <small>ANALYTICS RECORDS</small>
+          <h2>${records.length}</h2>
+        </div>
+
+      </div>
+
+      <div class="panel" style="margin-top:14px;">
+        <h3>Performance Leaders</h3>
+
+        ${
+          bestShort
+            ? `<p><strong>Top Short:</strong> ${escapeHTML(bestShort.video_title)} — ${Number(bestShort.views || 0).toLocaleString("en-IN")} views</p>`
+            : "<p>No Shorts records available yet.</p>"
+        }
+
+        ${
+          bestLongform
+            ? `<p><strong>Top Long-form:</strong> ${escapeHTML(bestLongform.video_title)} — ${Number(bestLongform.views || 0).toLocaleString("en-IN")} views</p>`
+            : "<p>No Long-form records available yet.</p>"
+        }
+      </div>
+    `;
+
+    const shortsViews = getTotal(shorts, "views");
+    const longformViews = getTotal(longform, "views");
+
+    const shortsEngagement = shortsViews > 0
+      ? ((getTotal(shorts, "likes") + getTotal(shorts, "comments")) / shortsViews) * 100
+      : 0;
+
+    const longformEngagement = longformViews > 0
+      ? ((getTotal(longform, "likes") + getTotal(longform, "comments")) / longformViews) * 100
+      : 0;
+
+    comparison.innerHTML = `
+      <div class="panel" style="margin-top:14px;">
+        <h3>Shorts vs Long-form</h3>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;">
+
+          <div>
+            <h4>SHORTS</h4>
+            <p><strong>${shortsViews.toLocaleString("en-IN")}</strong> views</p>
+            <p>${shorts.length} analytics records</p>
+            <p>${shortsEngagement.toFixed(2)}% engagement</p>
+          </div>
+
+          <div>
+            <h4>LONG-FORM</h4>
+            <p><strong>${longformViews.toLocaleString("en-IN")}</strong> views</p>
+            <p>${longform.length} analytics records</p>
+            <p>${longformEngagement.toFixed(2)}% engagement</p>
+          </div>
+
+        </div>
+
+        <small class="muted">
+          Comparison uses saved analytics records. Different video formats
+          should be evaluated separately for retention and performance.
+        </small>
+      </div>
+    `;
+
+  } catch (error) {
+    console.error("Unified Intelligence error:", error);
+    summary.innerHTML =
+      "<p>Could not load Unified Intelligence.</p>";
+  }
+}
+// =====================================
 // ANALYTICS FORM - SUPABASE SAVE
 // =====================================
 
