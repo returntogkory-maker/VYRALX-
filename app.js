@@ -650,6 +650,211 @@ async function loadShortsIntelligence() {
   }
 }
 // =====================================
+// LONG-FORM INTELLIGENCE DASHBOARD
+// =====================================
+
+async function loadLongformIntelligence() {
+  const summary = $("#longformIntelligenceSummary");
+  const history = $("#longformPerformanceHistory");
+
+  if (!currentUser || !db || !summary || !history) return;
+
+  summary.innerHTML = "<p>Loading Long-form Intelligence...</p>";
+  history.innerHTML = "";
+
+  try {
+    const { data, error } = await db
+      .from("vx_analytics_snapshots")
+      .select(`
+        video_title,
+        video_id,
+        views,
+        likes,
+        comments,
+        watch_time_hours,
+        average_view_duration,
+        impressions,
+        click_through_rate,
+        recorded_at
+      `)
+      .eq("user_id", currentUser.id)
+      .eq("content_type", "long_form")
+      .order("recorded_at", { ascending: false })
+      .limit(100);
+
+    if (error) throw error;
+
+    const videos = data || [];
+
+    if (!videos.length) {
+      summary.innerHTML =
+        "<p>No Long-form analytics recorded yet. Add your first video above.</p>";
+      history.innerHTML = "";
+      return;
+    }
+
+    const totalViews = videos.reduce(
+      (sum, item) => sum + Number(item.views || 0), 0
+    );
+
+    const totalLikes = videos.reduce(
+      (sum, item) => sum + Number(item.likes || 0), 0
+    );
+
+    const totalComments = videos.reduce(
+      (sum, item) => sum + Number(item.comments || 0), 0
+    );
+
+    const totalWatchTime = videos.reduce(
+      (sum, item) => sum + Number(item.watch_time_hours || 0), 0
+    );
+
+    const totalImpressions = videos.reduce(
+      (sum, item) => sum + Number(item.impressions || 0), 0
+    );
+
+    const averageAVD = videos.reduce(
+      (sum, item) => sum + Number(item.average_view_duration || 0), 0
+    ) / videos.length;
+
+    const averageCTR = videos.reduce(
+      (sum, item) => sum + Number(item.click_through_rate || 0), 0
+    ) / videos.length;
+
+    const engagementRate = totalViews > 0
+      ? ((totalLikes + totalComments) / totalViews) * 100
+      : 0;
+
+    const rankedVideos = [...videos].sort(
+      (a, b) => Number(b.views || 0) - Number(a.views || 0)
+    );
+
+    const best = rankedVideos[0];
+    const lowest = rankedVideos[rankedVideos.length - 1];
+
+    summary.innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:18px;">
+
+        <div class="panel">
+          <small>TOTAL VIEWS</small>
+          <h2>${totalViews.toLocaleString("en-IN")}</h2>
+        </div>
+
+        <div class="panel">
+          <small>TOTAL LIKES</small>
+          <h2>${totalLikes.toLocaleString("en-IN")}</h2>
+        </div>
+
+        <div class="panel">
+          <small>TOTAL COMMENTS</small>
+          <h2>${totalComments.toLocaleString("en-IN")}</h2>
+        </div>
+
+        <div class="panel">
+          <small>TOTAL WATCH TIME</small>
+          <h2>${totalWatchTime.toFixed(2)}h</h2>
+        </div>
+
+        <div class="panel">
+          <small>AVERAGE AVD</small>
+          <h2>${averageAVD.toFixed(2)}s</h2>
+        </div>
+
+        <div class="panel">
+          <small>AVERAGE CTR</small>
+          <h2>${averageCTR.toFixed(2)}%</h2>
+        </div>
+
+        <div class="panel">
+          <small>TOTAL IMPRESSIONS</small>
+          <h2>${totalImpressions.toLocaleString("en-IN")}</h2>
+        </div>
+
+        <div class="panel">
+          <small>ENGAGEMENT RATE</small>
+          <h2>${engagementRate.toFixed(2)}%</h2>
+        </div>
+
+        <div class="panel">
+          <small>VIDEOS TRACKED</small>
+          <h2>${videos.length}</h2>
+        </div>
+
+      </div>
+
+      <div class="panel" style="margin-top:14px;">
+        <h3>Performance Leaders</h3>
+
+        <p>
+          <strong>Best-performing:</strong>
+          ${escapeHTML(best.video_title)}
+          — ${Number(best.views || 0).toLocaleString("en-IN")} views
+        </p>
+
+        <p>
+          <strong>Lowest-performing:</strong>
+          ${escapeHTML(lowest.video_title)}
+          — ${Number(lowest.views || 0).toLocaleString("en-IN")} views
+        </p>
+
+        <small class="muted">
+          Ranking is based on views among the latest ${videos.length} saved records.
+        </small>
+      </div>
+    `;
+
+    history.innerHTML = `
+      <h3 style="margin-top:24px;">Long-form Performance History</h3>
+
+      ${videos.slice(0, 10).map(item => `
+        <div style="padding:14px 0;border-bottom:1px solid #343650;">
+
+          <strong>${escapeHTML(item.video_title)}</strong>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:10px;">
+
+            <small>
+              Views<br>
+              <strong>${Number(item.views || 0).toLocaleString("en-IN")}</strong>
+            </small>
+
+            <small>
+              Likes<br>
+              <strong>${Number(item.likes || 0).toLocaleString("en-IN")}</strong>
+            </small>
+
+            <small>
+              Comments<br>
+              <strong>${Number(item.comments || 0).toLocaleString("en-IN")}</strong>
+            </small>
+
+            <small>
+              Watch Time<br>
+              <strong>${Number(item.watch_time_hours || 0).toFixed(2)}h</strong>
+            </small>
+
+            <small>
+              CTR<br>
+              <strong>${Number(item.click_through_rate || 0).toFixed(2)}%</strong>
+            </small>
+
+          </div>
+
+          <small class="muted" style="display:block;margin-top:8px;">
+            AVD: ${Number(item.average_view_duration || 0).toFixed(2)}s
+            · ${new Date(item.recorded_at).toLocaleString("en-IN")}
+          </small>
+
+        </div>
+      `).join("")}
+    `;
+
+  } catch (error) {
+    console.error("Long-form Intelligence error:", error);
+    summary.innerHTML = "<p>Could not load Long-form Intelligence.</p>";
+  }
+              }
+// =====================================
 // ANALYTICS FORM - SUPABASE SAVE
 // =====================================
 
