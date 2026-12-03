@@ -1073,6 +1073,7 @@ async function saveAnalyticsForm(event, contentType, fields) {
 if (contentType === "long_form") {
   await loadLongformIntelligence();
 }
+      await loadUnifiedIntelligence();
 form.reset();
 alert("Analytics saved successfully!");
 
