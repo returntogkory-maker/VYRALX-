@@ -716,6 +716,34 @@ async function loadLongformIntelligence() {
     const averageAVD = videos.reduce(
       (sum, item) => sum + Number(item.average_view_duration || 0), 0
     ) / videos.length;
+      
+const avdWarnings = videos
+  .filter(item =>
+    Number(item.views || 0) > 0 &&
+    Number(item.watch_time_hours || 0) > 0 &&
+    Number(item.average_view_duration || 0) > 0
+  )
+  .map(item => {
+    const calculatedAVD =
+      (Number(item.watch_time_hours) * 3600) /
+      Number(item.views);
+
+    const enteredAVD =
+      Number(item.average_view_duration);
+
+    const difference = Math.abs(calculatedAVD - enteredAVD);
+
+    return {
+      title: item.video_title || "Untitled video",
+      enteredAVD,
+      calculatedAVD,
+      difference
+    };
+  })
+  .filter(item =>
+    item.difference > Math.max(5, item.calculatedAVD * 0.20)
+  );
+      
 
     const averageCTR = videos.reduce(
       (sum, item) => sum + Number(item.click_through_rate || 0), 0
