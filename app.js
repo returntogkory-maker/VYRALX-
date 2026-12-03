@@ -2363,6 +2363,7 @@ async function applySession(session) {
   await loadSubscriberGrowth();
   await loadShortsIntelligence();
     await loadLongformIntelligence();
+    await loadUnifiedIntelligence();
 }
 
 
