@@ -898,7 +898,9 @@ async function saveAnalyticsForm(event, contentType, fields) {
     if (contentType === "shorts") {
   await loadShortsIntelligence();
 }
-
+if (contentType === "long_form") {
+  await loadLongformIntelligence();
+}
 form.reset();
 alert("Analytics saved successfully!");
 
