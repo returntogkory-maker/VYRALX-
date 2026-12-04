@@ -3140,6 +3140,7 @@ function setupChallengeForms() {
 // APPLY AUTHENTICATED SESSION
 // =====================================
 
+
 async function applySession(session) {
 
   const user = session?.user || null;
@@ -3162,15 +3163,17 @@ async function applySession(session) {
 
   showWorkspace();
 
-    await loadTasks();
+  await loadTasks();
   await loadMissionData();
-    await loadChallenges();
+  await loadChallenges();
   await loadSubscriberGrowth();
   await loadShortsIntelligence();
-    await loadLongformIntelligence();
-    await loadUnifiedIntelligence();
-    await loadPerformanceTrends();
+  await loadShortsAIRecommendations();
+  await loadLongformIntelligence();
+  await loadUnifiedIntelligence();
+  await loadPerformanceTrends();
 }
+
 
 
 // =====================================
