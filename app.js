@@ -1407,6 +1407,431 @@ async function saveAIRecommendation({
 }
 
 // =====================================
+// PHASE 5 - STEP 3
+// SHORTS AI RECOMMENDATIONS
+// =====================================
+
+let currentShortsAIRecommendations = [];
+
+function generateShortsAIRecommendations(analytics) {
+  const shorts = (analytics || []).filter(video =>
+    video.content_type === "shorts" &&
+    Number(video.views) > 0
+  );
+
+  if (shorts.length < 3) {
+    return [{
+      key: "shorts_insufficient_data",
+      title: "Build a reliable performance baseline",
+      priority: "medium",
+      explanation:
+        "At least 3 Shorts with recorded views are needed for a basic comparison.",
+      action:
+        "Continue recording actual Shorts analytics before making performance decisions.",
+      confidence: 0.4,
+      canSave: false
+    }];
+  }
+
+  const sortedViews = shorts
+    .map(video => Number(video.views || 0))
+    .sort((a, b) => a - b);
+
+  const middle = Math.floor(sortedViews.length / 2);
+
+  const medianViews = sortedViews.length % 2
+    ? sortedViews[middle]
+    : (sortedViews[middle - 1] + sortedViews[middle]) / 2;
+
+  const engagementRates = shorts.map(video => {
+    const views = Number(video.views || 0);
+    return (
+      (Number(video.likes || 0) +
+       Number(video.comments || 0)) / views
+    );
+  });
+
+  const averageEngagement =
+    engagementRates.reduce((sum, value) => sum + value, 0) /
+    engagementRates.length;
+
+  const confidence = Math.min(
+    0.85,
+    0.45 + shorts.length * 0.05
+  );
+
+  const recommendations = [];
+
+  shorts.forEach(video => {
+    const views = Number(video.views || 0);
+    const likes = Number(video.likes || 0);
+    const comments = Number(video.comments || 0);
+    const avd = Number(video.average_view_duration || 0);
+
+    const engagement = (likes + comments) / views;
+
+    const identity = video.video_id ||
+      video.video_title ||
+      "untitled";
+
+    const title = video.video_title || "Untitled Short";
+
+    if (views < medianViews * 0.5) {
+      recommendations.push({
+        key: `${identity}_views_review`,
+        videoTitle: title,
+        videoId: video.video_id || null,
+        title: "Investigate below-median reach",
+        priority: "high",
+        explanation:
+          `"${title}" has less than half the median views of the Shorts currently tracked. This does not prove the content or hook is weak.`,
+        action:
+          "Review its topic, opening hook, upload age and distribution. Compare it with similar Shorts.",
+        confidence,
+        canSave: true
+      });
+    }
+
+    if (engagement < averageEngagement * 0.65) {
+      recommendations.push({
+        key: `${identity}_engagement_review`,
+        videoTitle: title,
+        videoId: video.video_id || null,
+        title: "Investigate audience engagement",
+        priority: "medium",
+        explanation:
+          `"${title}" has lower like-and-comment engagement per view than the current Shorts average.`,
+        action:
+          "Review whether the story, payoff and ending give viewers a reason to react.",
+        confidence,
+        canSave: true
+      });
+    }
+
+    if (avd <= 0) {
+      recommendations.push({
+        key: `${identity}_avd_missing`,
+        videoTitle: title,
+        videoId: video.video_id || null,
+        title: "Complete missing AVD data",
+        priority: "medium",
+        explanation:
+          `"${title}" has no valid average view duration recorded.`,
+        action:
+          "Add its actual average view duration before making retention decisions.",
+        confidence: 1,
+        canSave: true
+      });
+    }
+  });
+
+  if (!recommendations.length) {
+    recommendations.push({
+      key: "shorts_maintain_testing",
+      title: "Continue testing and monitoring",
+      priority: "low",
+      explanation:
+        "No major weakness was identified using the currently available metrics.",
+      action:
+        "Keep testing different story openings and monitor how future Shorts perform.",
+      confidence: 0.5,
+      canSave: true
+    });
+  }
+
+  return recommendations.slice(0, 10);
+}
+
+
+// =====================================
+// LOAD + DISPLAY SHORTS AI
+// =====================================
+
+async function loadShortsAIRecommendations() {
+  const container = $("#shortsAIRecommendations");
+
+  if (!currentUser || !db || !container) return;
+
+  container.innerHTML =
+    "<p>Loading Shorts AI Recommendations...</p>";
+
+  if (!container.dataset.bound) {
+    container.dataset.bound = "true";
+
+    container.addEventListener("click", async event => {
+      const button = event.target.closest(
+        "[data-short-ai-save]"
+      );
+
+      if (!button) return;
+
+      const index = Number(button.dataset.shortAiSave);
+      const recommendation =
+        currentShortsAIRecommendations[index];
+
+      if (!recommendation || !recommendation.canSave) return;
+
+      button.disabled = true;
+      button.textContent = "Saving...";
+
+      try {
+        const { data: existing, error: checkError } = await db
+          .from("vx_ai_recommendations")
+          .select("id, recommendation_data")
+          .eq("user_id", currentUser.id)
+          .eq("recommendation_type", "strategy")
+          .eq("status", "pending")
+          .limit(100);
+
+        if (checkError) throw checkError;
+
+        const duplicate = (existing || []).some(item =>
+          item.recommendation_data?.dedupe_key ===
+          recommendation.key
+        );
+
+        if (duplicate) {
+          alert("This recommendation is already saved.");
+          await loadShortsAIRecommendations();
+          return;
+        }
+
+        await saveAIRecommendation({
+          type: "strategy",
+
+          inputData: {
+            format: "shorts",
+            video_title: recommendation.videoTitle || null,
+            video_id: recommendation.videoId || null
+          },
+
+          recommendationData: {
+            format: "shorts",
+            dedupe_key: recommendation.key,
+            title: recommendation.title,
+            priority: recommendation.priority,
+            action: recommendation.action
+          },
+
+          explanation: recommendation.explanation,
+
+          confidence: recommendation.confidence
+        });
+
+        alert("Shorts recommendation saved successfully!");
+
+        await loadShortsAIRecommendations();
+
+      } catch (error) {
+        console.error("Shorts AI save error:", error);
+
+        alert(
+          "Could not save recommendation: " + error.message
+        );
+
+        button.disabled = false;
+        button.textContent = "Save Recommendation";
+      }
+    });
+  }
+
+  try {
+    const analytics = await getLatestAnalyticsForAI();
+
+    const shorts = analytics.filter(video =>
+      video.content_type === "shorts"
+    );
+
+    currentShortsAIRecommendations =
+      generateShortsAIRecommendations(shorts);
+
+    const { data: saved, error } = await db
+      .from("vx_ai_recommendations")
+      .select(`
+        id,
+        recommendation_data,
+        explanation,
+        confidence,
+        status,
+        created_at
+      `)
+      .eq("user_id", currentUser.id)
+      .eq("recommendation_type", "strategy")
+      .eq("status", "pending")
+      .order("created_at", { ascending: false })
+      .limit(100);
+
+    if (error) throw error;
+
+    const savedShorts = (saved || []).filter(item =>
+      item.recommendation_data?.format === "shorts"
+    );
+
+    const savedKeys = new Set(
+      savedShorts.map(item =>
+        item.recommendation_data?.dedupe_key
+      )
+    );
+
+    const pending = currentShortsAIRecommendations
+      .filter(item =>
+        item.canSave && !savedKeys.has(item.key)
+      );
+
+    container.innerHTML = `
+      <div class="panel" style="margin-top:18px;">
+
+        <h3>⚡ Shorts AI Intelligence</h3>
+
+        <p class="muted">
+          Rule-based recommendations from your latest saved Shorts analytics.
+          These are investigation suggestions, not guaranteed explanations.
+        </p>
+
+        <button type="button"
+          id="refreshShortsAI">
+          Refresh Recommendations
+        </button>
+
+        <p class="muted" style="margin-top:10px;">
+          Shorts analysed: ${shorts.length}
+        </p>
+
+        <h3 style="margin-top:20px;">
+          New Recommendations
+        </h3>
+
+        ${
+          pending.length
+            ? pending.map(item => {
+                const index =
+                  currentShortsAIRecommendations.indexOf(item);
+
+                return `
+                  <div style="padding:14px 0;border-bottom:1px solid #343650;">
+
+                    <strong>${escapeHTML(item.title)}</strong>
+
+                    <p>
+                      <small>
+                        Priority: ${escapeHTML(item.priority)}
+                      </small>
+                    </p>
+
+                    ${
+                      item.videoTitle
+                        ? `<p>${escapeHTML(item.videoTitle)}</p>`
+                        : ""
+                    }
+
+                    <p>${escapeHTML(item.explanation)}</p>
+
+                    <p>
+                      <strong>Next action:</strong>
+                      ${escapeHTML(item.action)}
+                    </p>
+
+                    <p class="muted">
+                      Confidence: ${(item.confidence * 100).toFixed(0)}%
+                    </p>
+
+                    <button type="button"
+                      data-short-ai-save="${index}">
+                      Save Recommendation
+                    </button>
+
+                  </div>
+                `;
+              }).join("")
+            : `
+              <p class="muted">
+                ${
+                  shorts.length < 3
+                    ? "More Shorts analytics are needed for meaningful comparisons."
+                    : "No new recommendations available right now."
+                }
+              </p>
+            `
+        }
+
+        <h3 style="margin-top:22px;">
+          Saved Recommendations
+        </h3>
+
+        ${
+          savedShorts.length
+            ? savedShorts.map(item => {
+                const data = item.recommendation_data || {};
+
+                return `
+                  <div style="padding:12px 0;border-bottom:1px solid #343650;">
+
+                    <strong>
+                      ${escapeHTML(data.title || "Saved recommendation")}
+                    </strong>
+
+                    <p>${escapeHTML(item.explanation || "")}</p>
+
+                    <p>
+                      <strong>Next action:</strong>
+                      ${escapeHTML(data.action || "Review this recommendation.")}
+                    </p>
+
+                    <small class="muted">
+                      Confidence:
+                      ${(Number(item.confidence || 0) * 100).toFixed(0)}%
+                      · Saved:
+                      ${new Date(item.created_at).toLocaleDateString("en-IN")}
+                    </small>
+
+                  </div>
+                `;
+              }).join("")
+            : `
+              <p class="muted">
+                No Shorts recommendations saved yet.
+              </p>
+            `
+        }
+
+      </div>
+    `;
+
+    const refreshButton = $("#refreshShortsAI");
+
+    if (refreshButton) {
+      refreshButton.addEventListener("click", () => {
+        loadShortsAIRecommendations();
+      });
+    }
+
+  } catch (error) {
+    console.error("Shorts AI Recommendations error:", error);
+
+    container.innerHTML = `
+      <div class="panel">
+        <h3>Shorts AI temporarily unavailable</h3>
+        <p>Could not load recommendations.</p>
+        <small class="muted">
+          ${escapeHTML(error.message)}
+        </small>
+        <button type="button" id="retryShortsAI">
+          Try Again
+        </button>
+      </div>
+    `;
+
+    const retryButton = $("#retryShortsAI");
+
+    if (retryButton) {
+      retryButton.addEventListener("click", () => {
+        loadShortsAIRecommendations();
+      });
+    }
+  }
+          }
+
+// =====================================
 // ANALYTICS FORM - SUPABASE SAVE
 // =====================================
 
