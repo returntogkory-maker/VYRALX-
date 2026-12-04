@@ -4242,6 +4242,7 @@ async function applySession(session) {
   await loadLongformIntelligence();
     await loadLongformAIRecommendations();
   await loadUnifiedIntelligence();
+   await loadUnifiedAIRecommendations(); 
   await loadPerformanceTrends();
 }
 
