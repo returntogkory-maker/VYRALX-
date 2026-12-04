@@ -4307,7 +4307,18 @@ async function applySession(session) {
 
     return;
   }
+  const hasGoogleIdentity = user.identities?.some(
+    identity => identity.provider === "google"
+  );
 
+  if (hasGoogleIdentity) {
+    alert(
+      "Google Access Token: " +
+      (session?.provider_token ? "AVAILABLE" : "NOT FOUND") +
+      "\nGoogle Refresh Token: " +
+      (session?.provider_refresh_token ? "AVAILABLE" : "NOT FOUND")
+    );
+  }
   if (activeUserId === user.id) return;
 
   activeUserId = user.id;
