@@ -4308,17 +4308,42 @@ async function applySession(session) {
     return;
   }
   const hasGoogleIdentity = user.identities?.some(
-    identity => identity.provider === "google"
-  );
+  identity => identity.provider === "google"
+);
 
-  if (hasGoogleIdentity) {
-    alert(
-      "Google Access Token: " +
-      (session?.provider_token ? "AVAILABLE" : "NOT FOUND") +
-      "\nGoogle Refresh Token: " +
-      (session?.provider_refresh_token ? "AVAILABLE" : "NOT FOUND")
+if (
+  hasGoogleIdentity &&
+  !youtubeTokenStoreAttempted &&
+  typeof session?.provider_refresh_token === "string" &&
+  session.provider_refresh_token.length > 0
+) {
+  youtubeTokenStoreAttempted = true;
+
+  try {
+    const { data, error } = await db.functions.invoke(
+      "vx-youtube-token-store",
+      {
+        body: {
+          refresh_token: session.provider_refresh_token
+        }
+      }
     );
+
+    if (error || data?.ok !== true) {
+      youtubeTokenStoreAttempted = false;
+      console.error(
+        "YouTube token storage failed:",
+        error?.message || data?.error || "Unknown error"
+      );
+    } else {
+      console.info("YouTube token securely stored.");
+    }
+
+  } catch (error) {
+    youtubeTokenStoreAttempted = false;
+    console.error("YouTube token storage failed.");
   }
+}
   if (activeUserId === user.id) return;
 
   activeUserId = user.id;
