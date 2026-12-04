@@ -14,7 +14,7 @@ let activeUserId = null;
 let tasks = [];
 let countdownInterval = null;
 let recoveryMode = false;
-
+let youtubeTokenStoreAttempted = false;
 if (window.supabase &&
     SUPABASE_PUBLISHABLE_KEY !== "PASTE_YOUR_PUBLISHABLE_KEY_HERE") {
 
