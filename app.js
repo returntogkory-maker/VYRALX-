@@ -2944,7 +2944,7 @@ async function saveAnalyticsForm(event, contentType, fields) {
   await loadLongformAIRecommendations();
     }
     await loadUnifiedIntelligence();
-
+await loadUnifiedAIRecommendations();
     form.reset();
 
     alert("Analytics saved successfully!");
