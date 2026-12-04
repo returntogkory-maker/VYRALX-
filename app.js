@@ -3701,6 +3701,7 @@ async function applySession(session) {
   await loadShortsIntelligence();
   await loadShortsAIRecommendations();
   await loadLongformIntelligence();
+    await loadLongformAIRecommendations();
   await loadUnifiedIntelligence();
   await loadPerformanceTrends();
 }
