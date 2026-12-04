@@ -1832,6 +1832,522 @@ async function loadShortsAIRecommendations() {
           }
 
 // =====================================
+// PHASE 5 - STEP 4
+// LONG-FORM AI RECOMMENDATIONS
+// =====================================
+
+let currentLongformAIRecommendations = [];
+
+function generateLongformAIRecommendations(analytics) {
+  const videos = (analytics || []).filter(video =>
+    video.content_type === "long_form" &&
+    Number(video.views) > 0
+  );
+
+  if (videos.length < 3) {
+    return [{
+      key: "longform_insufficient_data",
+      title: "Build a reliable Long-form baseline",
+      priority: "medium",
+      explanation:
+        "At least 3 Long-form videos with recorded views are needed for a basic comparison.",
+      action:
+        "Continue recording actual Long-form analytics before making performance decisions.",
+      confidence: 0.4,
+      canSave: false
+    }];
+  }
+
+  function median(values) {
+    const sorted = values
+      .filter(value => Number.isFinite(value))
+      .sort((a, b) => a - b);
+
+    if (!sorted.length) return null;
+
+    const middle = Math.floor(sorted.length / 2);
+
+    return sorted.length % 2
+      ? sorted[middle]
+      : (sorted[middle - 1] + sorted[middle]) / 2;
+  }
+
+  const medianViews = median(
+    videos.map(video => Number(video.views || 0))
+  );
+
+  const ctrVideos = videos.filter(video =>
+    Number(video.impressions || 0) > 0 &&
+    Number(video.click_through_rate || 0) > 0
+  );
+
+  const avdVideos = videos.filter(video =>
+    Number(video.average_view_duration || 0) > 0
+  );
+
+  const engagementVideos = videos.filter(video => {
+    const views = Number(video.views || 0);
+    return views > 0;
+  });
+
+  const medianCTR = median(
+    ctrVideos.map(video =>
+      Number(video.click_through_rate)
+    )
+  );
+
+  const medianAVD = median(
+    avdVideos.map(video =>
+      Number(video.average_view_duration)
+    )
+  );
+
+  const medianEngagement = median(
+    engagementVideos.map(video => {
+      const views = Number(video.views || 0);
+      const reactions =
+        Number(video.likes || 0) +
+        Number(video.comments || 0);
+
+      return reactions / views;
+    })
+  );
+
+  const confidence = Math.min(
+    0.85,
+    0.45 + videos.length * 0.05
+  );
+
+  const recommendations = [];
+
+  videos.forEach(video => {
+    const title = video.video_title || "Untitled video";
+
+    const identity =
+      video.video_id || video.video_title || "untitled";
+
+    const views = Number(video.views || 0);
+    const impressions = Number(video.impressions || 0);
+    const ctr = Number(video.click_through_rate || 0);
+    const avd = Number(video.average_view_duration || 0);
+
+    const engagement =
+      (Number(video.likes || 0) +
+       Number(video.comments || 0)) / views;
+
+    if (views < medianViews * 0.5) {
+      recommendations.push({
+        key: `${identity}_views_review`,
+        videoTitle: title,
+        videoId: video.video_id || null,
+        title: "Investigate below-median reach",
+        priority: "high",
+        explanation:
+          `"${title}" has less than half the median views of the Long-form videos currently tracked. This alone does not identify the cause.`,
+        action:
+          "Review impressions, traffic sources, topic demand and upload age before changing the video.",
+        confidence,
+        canSave: true
+      });
+    }
+
+    if (
+      medianCTR !== null &&
+      impressions > 0 &&
+      ctr > 0 &&
+      ctr < medianCTR * 0.65
+    ) {
+      recommendations.push({
+        key: `${identity}_ctr_review`,
+        videoTitle: title,
+        videoId: video.video_id || null,
+        title: "Investigate title and thumbnail packaging",
+        priority: "high",
+        explanation:
+          `"${title}" has a CTR substantially below the median of the tracked Long-form videos with valid impression data.`,
+        action:
+          "Compare its title and thumbnail with stronger videos. Check CTR by traffic source before making changes.",
+        confidence,
+        canSave: true
+      });
+    }
+
+    if (
+      medianAVD !== null &&
+      avd > 0 &&
+      avd < medianAVD * 0.65
+    ) {
+      recommendations.push({
+        key: `${identity}_avd_review`,
+        videoTitle: title,
+        videoId: video.video_id || null,
+        title: "Investigate audience watch duration",
+        priority: "high",
+        explanation:
+          `"${title}" has an AVD substantially below the median of tracked Long-form videos with valid AVD data.`,
+        action:
+          "Review the opening, pacing, story progression and payoff. Use the actual audience retention graph when available.",
+        confidence,
+        canSave: true
+      });
+    }
+
+    if (
+      medianEngagement !== null &&
+      engagement < medianEngagement * 0.65
+    ) {
+      recommendations.push({
+        key: `${identity}_engagement_review`,
+        videoTitle: title,
+        videoId: video.video_id || null,
+        title: "Investigate audience engagement",
+        priority: "medium",
+        explanation:
+          `"${title}" has lower like-and-comment engagement per view than the median of the tracked Long-form videos.`,
+        action:
+          "Review whether the story, emotional payoff and ending give viewers a natural reason to react.",
+        confidence,
+        canSave: true
+      });
+    }
+
+    if (avd <= 0) {
+      recommendations.push({
+        key: `${identity}_avd_missing`,
+        videoTitle: title,
+        videoId: video.video_id || null,
+        title: "Complete missing AVD data",
+        priority: "medium",
+        explanation:
+          `"${title}" has no valid average view duration recorded.`,
+        action:
+          "Add the actual average view duration before making retention decisions.",
+        confidence: 1,
+        canSave: true
+      });
+    }
+
+    if (impressions <= 0 || ctr <= 0) {
+      recommendations.push({
+        key: `${identity}_ctr_missing`,
+        videoTitle: title,
+        videoId: video.video_id || null,
+        title: "Complete missing discovery data",
+        priority: "medium",
+        explanation:
+          `"${title}" is missing valid impressions or CTR data.`,
+        action:
+          "Record actual impressions and click-through rate to assess video packaging.",
+        confidence: 1,
+        canSave: true
+      });
+    }
+  });
+
+  if (!recommendations.length) {
+    recommendations.push({
+      key: "longform_maintain_testing",
+      title: "Continue monitoring performance",
+      priority: "low",
+      explanation:
+        "No major weakness was identified using the currently available metrics.",
+      action:
+        "Continue testing storytelling and packaging while monitoring future results.",
+      confidence: 0.5,
+      canSave: true
+    });
+  }
+
+  return recommendations.slice(0, 10);
+}
+
+
+// =====================================
+// LOAD + DISPLAY LONG-FORM AI
+// =====================================
+
+async function loadLongformAIRecommendations() {
+  const container = $("#longformAIRecommendations");
+
+  if (!currentUser || !db || !container) return;
+
+  container.innerHTML =
+    "<p>Loading Long-form AI Recommendations...</p>";
+
+  if (!container.dataset.bound) {
+    container.dataset.bound = "true";
+
+    container.addEventListener("click", async event => {
+      const button = event.target.closest(
+        "[data-long-ai-save]"
+      );
+
+      if (!button) return;
+
+      const index = Number(button.dataset.longAiSave);
+
+      const recommendation =
+        currentLongformAIRecommendations[index];
+
+      if (!recommendation || !recommendation.canSave) return;
+
+      button.disabled = true;
+      button.textContent = "Saving...";
+
+      try {
+        const { data: existing, error: checkError } = await db
+          .from("vx_ai_recommendations")
+          .select("id, recommendation_data")
+          .eq("user_id", currentUser.id)
+          .eq("recommendation_type", "strategy")
+          .eq("status", "pending")
+          .limit(100);
+
+        if (checkError) throw checkError;
+
+        const duplicate = (existing || []).some(item =>
+          item.recommendation_data?.dedupe_key ===
+          recommendation.key
+        );
+
+        if (duplicate) {
+          alert("This recommendation is already saved.");
+          await loadLongformAIRecommendations();
+          return;
+        }
+
+        await saveAIRecommendation({
+          type: "strategy",
+
+          inputData: {
+            format: "long_form",
+            video_title: recommendation.videoTitle || null,
+            video_id: recommendation.videoId || null
+          },
+
+          recommendationData: {
+            format: "long_form",
+            dedupe_key: recommendation.key,
+            title: recommendation.title,
+            priority: recommendation.priority,
+            action: recommendation.action
+          },
+
+          explanation: recommendation.explanation,
+
+          confidence: recommendation.confidence
+        });
+
+        alert("Long-form recommendation saved successfully!");
+
+        await loadLongformAIRecommendations();
+
+      } catch (error) {
+        console.error("Long-form AI save error:", error);
+
+        alert(
+          "Could not save recommendation: " + error.message
+        );
+
+        button.disabled = false;
+        button.textContent = "Save Recommendation";
+      }
+    });
+  }
+
+  try {
+    const analytics = await getLatestAnalyticsForAI();
+
+    const videos = analytics.filter(video =>
+      video.content_type === "long_form"
+    );
+
+    currentLongformAIRecommendations =
+      generateLongformAIRecommendations(videos);
+
+    const { data: saved, error } = await db
+      .from("vx_ai_recommendations")
+      .select(`
+        id,
+        recommendation_data,
+        explanation,
+        confidence,
+        status,
+        created_at
+      `)
+      .eq("user_id", currentUser.id)
+      .eq("recommendation_type", "strategy")
+      .eq("status", "pending")
+      .order("created_at", { ascending: false })
+      .limit(100);
+
+    if (error) throw error;
+
+    const savedLongform = (saved || []).filter(item =>
+      item.recommendation_data?.format === "long_form"
+    );
+
+    const savedKeys = new Set(
+      savedLongform.map(item =>
+        item.recommendation_data?.dedupe_key
+      )
+    );
+
+    const pending = currentLongformAIRecommendations.filter(item =>
+      item.canSave && !savedKeys.has(item.key)
+    );
+
+    container.innerHTML = `
+      <div class="panel" style="margin-top:18px;">
+
+        <h3>⚡ Long-form AI Intelligence</h3>
+
+        <p class="muted">
+          Rule-based recommendations from your latest saved Long-form analytics.
+          These are investigation suggestions, not guaranteed explanations.
+        </p>
+
+        <button type="button" id="refreshLongformAI">
+          Refresh Recommendations
+        </button>
+
+        <p class="muted" style="margin-top:10px;">
+          Long-form videos analysed: ${videos.length}
+        </p>
+
+        <h3 style="margin-top:20px;">New Recommendations</h3>
+
+        ${
+          pending.length
+            ? pending.map(item => {
+                const index =
+                  currentLongformAIRecommendations.indexOf(item);
+
+                return `
+                  <div style="padding:14px 0;border-bottom:1px solid #343650;">
+
+                    <strong>${escapeHTML(item.title)}</strong>
+
+                    <p>
+                      <small>
+                        Priority: ${escapeHTML(item.priority)}
+                      </small>
+                    </p>
+
+                    ${
+                      item.videoTitle
+                        ? `<p>${escapeHTML(item.videoTitle)}</p>`
+                        : ""
+                    }
+
+                    <p>${escapeHTML(item.explanation)}</p>
+
+                    <p>
+                      <strong>Next action:</strong>
+                      ${escapeHTML(item.action)}
+                    </p>
+
+                    <p class="muted">
+                      Confidence: ${(item.confidence * 100).toFixed(0)}%
+                    </p>
+
+                    <button type="button"
+                      data-long-ai-save="${index}">
+                      Save Recommendation
+                    </button>
+
+                  </div>
+                `;
+              }).join("")
+            : `
+              <p class="muted">
+                ${
+                  videos.length < 3
+                    ? "More Long-form analytics are needed for meaningful comparisons."
+                    : "No new recommendations available right now."
+                }
+              </p>
+            `
+        }
+
+        <h3 style="margin-top:22px;">Saved Recommendations</h3>
+
+        ${
+          savedLongform.length
+            ? savedLongform.map(item => {
+                const data = item.recommendation_data || {};
+
+                return `
+                  <div style="padding:12px 0;border-bottom:1px solid #343650;">
+
+                    <strong>
+                      ${escapeHTML(data.title || "Saved recommendation")}
+                    </strong>
+
+                    <p>${escapeHTML(item.explanation || "")}</p>
+
+                    <p>
+                      <strong>Next action:</strong>
+                      ${escapeHTML(data.action || "Review this recommendation.")}
+                    </p>
+
+                    <small class="muted">
+                      Confidence:
+                      ${(Number(item.confidence || 0) * 100).toFixed(0)}%
+                      · Saved:
+                      ${item.created_at
+                        ? new Date(item.created_at).toLocaleDateString("en-IN")
+                        : "Date unavailable"}
+                    </small>
+
+                  </div>
+                `;
+              }).join("")
+            : `
+              <p class="muted">
+                No Long-form recommendations saved yet.
+              </p>
+            `
+        }
+
+      </div>
+    `;
+
+    const refreshButton = $("#refreshLongformAI");
+
+    if (refreshButton) {
+      refreshButton.addEventListener("click", () => {
+        loadLongformAIRecommendations();
+      });
+    }
+
+  } catch (error) {
+    console.error("Long-form AI Recommendations error:", error);
+
+    container.innerHTML = `
+      <div class="panel">
+        <h3>Long-form AI temporarily unavailable</h3>
+        <p>Could not load recommendations.</p>
+        <small class="muted">
+          ${escapeHTML(error.message)}
+        </small>
+        <button type="button" id="retryLongformAI">
+          Try Again
+        </button>
+      </div>
+    `;
+
+    const retryButton = $("#retryLongformAI");
+
+    if (retryButton) {
+      retryButton.addEventListener("click", () => {
+        loadLongformAIRecommendations();
+      });
+    }
+  }
+          }
+        
+// =====================================
 // ANALYTICS FORM - SUPABASE SAVE
 // =====================================
 
