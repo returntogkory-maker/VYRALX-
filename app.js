@@ -26,7 +26,7 @@ if (window.supabase &&
         autoRefreshToken: true,
         persistSession: true,
         detectSessionInUrl: true,
-        flowType: "implicit"
+        flowType: "pkce"
       }
     }
   );
