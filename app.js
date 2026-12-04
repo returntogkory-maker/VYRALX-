@@ -1835,6 +1835,7 @@ async function loadShortsAIRecommendations() {
 // ANALYTICS FORM - SUPABASE SAVE
 // =====================================
 
+
 async function saveAnalyticsForm(event, contentType, fields) {
   event.preventDefault();
 
@@ -1856,10 +1857,16 @@ async function saveAnalyticsForm(event, contentType, fields) {
     views: Number($(fields.views).value || 0),
     likes: Number($(fields.likes).value || 0),
     comments: Number($(fields.comments).value || 0),
-    watch_time_hours: Number(fields.watchTime ? $(fields.watchTime).value || 0 : 0),
+    watch_time_hours: Number(
+      fields.watchTime ? $(fields.watchTime).value || 0 : 0
+    ),
     average_view_duration: Number($(fields.avd).value || 0),
-    impressions: Number(fields.impressions ? $(fields.impressions).value || 0 : 0),
-    click_through_rate: Number(fields.ctr ? $(fields.ctr).value || 0 : 0)
+    impressions: Number(
+      fields.impressions ? $(fields.impressions).value || 0 : 0
+    ),
+    click_through_rate: Number(
+      fields.ctr ? $(fields.ctr).value || 0 : 0
+    )
   };
 
   try {
@@ -1873,22 +1880,30 @@ async function saveAnalyticsForm(event, contentType, fields) {
     }
 
     if (contentType === "shorts") {
-  await loadShortsIntelligence();
-}
-if (contentType === "long_form") {
-  await loadLongformIntelligence();
-}
-      await loadUnifiedIntelligence();
-form.reset();
-alert("Analytics saved successfully!");
+      await loadShortsIntelligence();
+      await loadShortsAIRecommendations();
+    }
+
+    if (contentType === "long_form") {
+      await loadLongformIntelligence();
+    }
+
+    await loadUnifiedIntelligence();
+
+    form.reset();
+
+    alert("Analytics saved successfully!");
 
   } catch (error) {
+    console.error("Analytics save error:", error);
+
     alert("Something went wrong: " + error.message);
 
   } finally {
     if (button) button.disabled = false;
   }
 }
+
 
 
 // SHORTS ANALYTICS
