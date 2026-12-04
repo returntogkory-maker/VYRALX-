@@ -4245,6 +4245,7 @@ function setupChallengeForms() {
 // =====================================
 
 
+
 async function applySession(session) {
 
   const user = session?.user || null;
@@ -4267,6 +4268,9 @@ async function applySession(session) {
 
   showWorkspace();
 
+  // Secure API authentication check
+  void verifyVxApiHealth();
+
   await loadTasks();
   await loadMissionData();
   await loadChallenges();
@@ -4274,12 +4278,11 @@ async function applySession(session) {
   await loadShortsIntelligence();
   await loadShortsAIRecommendations();
   await loadLongformIntelligence();
-    await loadLongformAIRecommendations();
+  await loadLongformAIRecommendations();
   await loadUnifiedIntelligence();
-   await loadUnifiedAIRecommendations(); 
+  await loadUnifiedAIRecommendations();
   await loadPerformanceTrends();
 }
-
 
 
 // =====================================
