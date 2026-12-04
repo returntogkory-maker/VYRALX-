@@ -359,12 +359,54 @@ function showLogin() {
   createAuthScreen();
 }
 
+
 function showWorkspace() {
   $("#vxAuthOverlay")?.remove();
   $("#vxRecoveryOverlay")?.remove();
 
   if ($("#vxLogoutButton")) return;
 
+  // Google Connect Button
+  const googleButton = document.createElement("button");
+  googleButton.id = "vxGoogleConnectButton";
+  googleButton.type = "button";
+  googleButton.textContent = "CONNECT GOOGLE ACCOUNT";
+
+  googleButton.addEventListener("click", async () => {
+    if (!currentUser || !db) {
+      alert("Please log in first.");
+      return;
+    }
+
+    googleButton.disabled = true;
+    googleButton.textContent = "CONNECTING...";
+
+    try {
+      const { error } = await db.auth.linkIdentity({
+        provider: "google",
+        options: {
+          redirectTo: window.location.origin +
+            window.location.pathname,
+          scopes: "openid email profile https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/yt-analytics.readonly",
+          queryParams: {
+            access_type: "offline",
+            prompt: "consent"
+          }
+        }
+      });
+
+      if (error) throw error;
+
+    } catch (error) {
+      alert("Google connection failed: " + error.message);
+      googleButton.disabled = false;
+      googleButton.textContent = "CONNECT GOOGLE ACCOUNT";
+    }
+  });
+
+  document.body.appendChild(googleButton);
+
+  // Existing Logout Button
   const button = document.createElement("button");
   button.id = "vxLogoutButton";
   button.type = "button";
@@ -385,6 +427,7 @@ function showWorkspace() {
 
   document.body.appendChild(button);
 }
+
 
 // =====================================
 // 5. TASK MANAGER
