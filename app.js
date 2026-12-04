@@ -372,37 +372,50 @@ function showWorkspace() {
   googleButton.type = "button";
   googleButton.textContent = "CONNECT GOOGLE ACCOUNT";
 
-  googleButton.addEventListener("click", async () => {
-    if (!currentUser || !db) {
-      alert("Please log in first.");
-      return;
-    }
+  
+googleButton.addEventListener("click", async () => {
+  if (!currentUser || !db) {
+    alert("Please log in first.");
+    return;
+  }
 
-    googleButton.disabled = true;
-    googleButton.textContent = "CONNECTING...";
+  googleButton.disabled = true;
+  googleButton.textContent = "CHECKING SCOPES...";
 
-    try {
-      const { error } = await db.auth.linkIdentity({
-        provider: "google",
-        options: {
-          redirectTo: window.location.origin +
-            window.location.pathname,
-          scopes: "openid email profile https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/yt-analytics.readonly",
-          queryParams: {
-            access_type: "offline",
-            prompt: "consent"
-          }
-        }
-      });
+  try {
+    const { data, error } = await db.auth.linkIdentity({
+      provider: "google",
+      options: {
+        redirectTo: window.location.origin +
+          window.location.pathname,
+        scopes: "openid email profile https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/yt-analytics.readonly",
+        queryParams: {
+          access_type: "offline",
+          prompt: "consent"
+        },
+        skipBrowserRedirect: true
+      }
+    });
 
-      if (error) throw error;
+    if (error) throw error;
 
-    } catch (error) {
-      alert("Google connection failed: " + error.message);
-      googleButton.disabled = false;
-      googleButton.textContent = "CONNECT GOOGLE ACCOUNT";
-    }
-  });
+    const authUrl = new URL(data.url);
+
+    const requestedScopes =
+      authUrl.searchParams.get("scopes") ||
+      authUrl.searchParams.get("scope") ||
+      "NOT FOUND";
+
+    alert("OAuth requested scopes:\n\n" + requestedScopes);
+
+  } catch (error) {
+    alert("Scope check failed: " + error.message);
+  } finally {
+    googleButton.disabled = false;
+    googleButton.textContent = "CONNECT GOOGLE ACCOUNT";
+  }
+});
+    
 
   document.body.appendChild(googleButton);
 
