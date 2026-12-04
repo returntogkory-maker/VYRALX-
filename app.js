@@ -373,6 +373,7 @@ function showWorkspace() {
   googleButton.textContent = "CONNECT GOOGLE ACCOUNT";
 
   
+
 googleButton.addEventListener("click", async () => {
   if (!currentUser || !db) {
     alert("Please log in first.");
@@ -380,10 +381,10 @@ googleButton.addEventListener("click", async () => {
   }
 
   googleButton.disabled = true;
-  googleButton.textContent = "CHECKING SCOPES...";
+  googleButton.textContent = "CONNECTING...";
 
   try {
-    const { data, error } = await db.auth.linkIdentity({
+    const { error } = await db.auth.linkIdentity({
       provider: "google",
       options: {
         redirectTo: window.location.origin +
@@ -392,29 +393,19 @@ googleButton.addEventListener("click", async () => {
         queryParams: {
           access_type: "offline",
           prompt: "consent"
-        },
-        skipBrowserRedirect: true
+        }
       }
     });
 
     if (error) throw error;
 
-    const authUrl = new URL(data.url);
-
-    const requestedScopes =
-      authUrl.searchParams.get("scopes") ||
-      authUrl.searchParams.get("scope") ||
-      "NOT FOUND";
-
-    alert("OAuth requested scopes:\n\n" + requestedScopes);
-
   } catch (error) {
-    alert("Scope check failed: " + error.message);
-  } finally {
+    alert("Google connection failed: " + error.message);
     googleButton.disabled = false;
     googleButton.textContent = "CONNECT GOOGLE ACCOUNT";
   }
 });
+    
     
 
   document.body.appendChild(googleButton);
