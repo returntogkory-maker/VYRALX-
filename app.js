@@ -1090,6 +1090,545 @@ async function loadUnifiedIntelligence() {
       "<p>Could not load Unified Intelligence.</p>";
   }
 }
+
+// =====================================
+// PHASE 5 - STEP 5
+// UNIFIED CHANNEL AI RECOMMENDATIONS
+// =====================================
+
+let currentUnifiedAIRecommendations = [];
+
+function generateUnifiedAIRecommendations(analytics) {
+  const records = (analytics || []).filter(video =>
+    ["shorts", "long_form"].includes(video.content_type) &&
+    Number(video.views) > 0
+  );
+
+  const groups = {
+    shorts: records.filter(video =>
+      video.content_type === "shorts"
+    ),
+    long_form: records.filter(video =>
+      video.content_type === "long_form"
+    )
+  };
+
+  function median(values) {
+    const sorted = values
+      .filter(value => Number.isFinite(value))
+      .sort((a, b) => a - b);
+
+    if (!sorted.length) return null;
+
+    const middle = Math.floor(sorted.length / 2);
+
+    return sorted.length % 2
+      ? sorted[middle]
+      : (sorted[middle - 1] + sorted[middle]) / 2;
+  }
+
+  const recommendations = [];
+  let eligibleFormats = 0;
+
+  Object.entries(groups).forEach(([format, videos]) => {
+    if (videos.length < 3) return;
+
+    eligibleFormats++;
+
+    const medianViews = median(
+      videos.map(video => Number(video.views || 0))
+    );
+
+    const medianEngagement = median(
+      videos.map(video => {
+        const views = Number(video.views || 0);
+
+        return (
+          Number(video.likes || 0) +
+          Number(video.comments || 0)
+        ) / views;
+      })
+    );
+
+    const avdVideos = videos.filter(video =>
+      Number(video.average_view_duration || 0) > 0
+    );
+
+    const medianAVD = median(
+      avdVideos.map(video =>
+        Number(video.average_view_duration)
+      )
+    );
+
+    const ctrVideos = videos.filter(video =>
+      Number(video.impressions || 0) > 0 &&
+      Number(video.click_through_rate || 0) > 0
+    );
+
+    const medianCTR = median(
+      ctrVideos.map(video =>
+        Number(video.click_through_rate)
+      )
+    );
+
+    const confidence = Math.min(
+      0.85,
+      0.45 + videos.length * 0.05
+    );
+
+    videos.forEach(video => {
+      const title = video.video_title || "Untitled video";
+
+      const identity =
+        video.video_id || video.video_title || "untitled";
+
+      const views = Number(video.views || 0);
+      const avd = Number(video.average_view_duration || 0);
+      const impressions = Number(video.impressions || 0);
+      const ctr = Number(video.click_through_rate || 0);
+
+      const engagement =
+        (
+          Number(video.likes || 0) +
+          Number(video.comments || 0)
+        ) / views;
+
+      const formatLabel =
+        format === "shorts" ? "Shorts" : "Long-form";
+
+      if (views < medianViews * 0.5) {
+        recommendations.push({
+          key: `unified_${format}_${identity}_reach`,
+          format,
+          videoTitle: title,
+          videoId: video.video_id || null,
+          title: `${formatLabel}: investigate below-median reach`,
+          priority: "high",
+          explanation:
+            `"${title}" has less than half the median views of the tracked ${formatLabel} videos. This does not establish the cause.`,
+          action:
+            "Review topic, upload age, opening, distribution and traffic sources. Compare with similar videos in the same format.",
+          confidence,
+          canSave: true
+        });
+      }
+
+      if (engagement < medianEngagement * 0.65) {
+        recommendations.push({
+          key: `unified_${format}_${identity}_engagement`,
+          format,
+          videoTitle: title,
+          videoId: video.video_id || null,
+          title: `${formatLabel}: investigate audience engagement`,
+          priority: "medium",
+          explanation:
+            `"${title}" has lower like-and-comment engagement per view than the median of tracked ${formatLabel} videos.`,
+          action:
+            "Review the story, payoff and ending. Compare it with stronger videos of the same format.",
+          confidence,
+          canSave: true
+        });
+      }
+
+      if (
+        medianAVD !== null &&
+        avd > 0 &&
+        avd < medianAVD * 0.65
+      ) {
+        recommendations.push({
+          key: `unified_${format}_${identity}_avd`,
+          format,
+          videoTitle: title,
+          videoId: video.video_id || null,
+          title: `${formatLabel}: investigate average view duration`,
+          priority: "high",
+          explanation:
+            `"${title}" has AVD below the median of tracked ${formatLabel} videos with valid AVD data.`,
+          action:
+            "Review pacing, opening and story progression. Use the actual retention graph when available.",
+          confidence,
+          canSave: true
+        });
+      }
+
+      if (
+        format === "long_form" &&
+        medianCTR !== null &&
+        impressions > 0 &&
+        ctr > 0 &&
+        ctr < medianCTR * 0.65
+      ) {
+        recommendations.push({
+          key: `unified_${format}_${identity}_ctr`,
+          format,
+          videoTitle: title,
+          videoId: video.video_id || null,
+          title: "Long-form: investigate title and thumbnail",
+          priority: "high",
+          explanation:
+            `"${title}" has CTR below the median of tracked Long-form videos with valid impression data.`,
+          action:
+            "Review title and thumbnail performance by traffic source before changing the packaging.",
+          confidence,
+          canSave: true
+        });
+      }
+
+      if (avd <= 0) {
+        recommendations.push({
+          key: `unified_${format}_${identity}_missing_avd`,
+          format,
+          videoTitle: title,
+          videoId: video.video_id || null,
+          title: `${formatLabel}: complete missing AVD data`,
+          priority: "medium",
+          explanation:
+            `"${title}" has no valid average view duration recorded.`,
+          action:
+            "Add the actual AVD before making retention decisions.",
+          confidence: 1,
+          canSave: true
+        });
+      }
+    });
+  });
+
+  if (eligibleFormats === 0) {
+    return [{
+      key: "unified_insufficient_data",
+      title: "Build format-specific channel history",
+      priority: "medium",
+      explanation:
+        "At least 3 Shorts or 3 Long-form videos with recorded views are needed to build a basic format-specific comparison.",
+      action:
+        "Continue recording actual analytics. VYRALX will compare each format against its own channel history.",
+      confidence: 0.4,
+      canSave: false
+    }];
+  }
+
+  if (!recommendations.length) {
+    recommendations.push({
+      key: "unified_maintain_testing",
+      title: "Continue monitoring both formats",
+      priority: "low",
+      explanation:
+        "No major weakness was identified in the available format-specific comparisons.",
+      action:
+        "Continue testing stories and packaging. Monitor future Shorts and Long-form results separately.",
+      confidence: 0.5,
+      canSave: true
+    });
+  }
+
+  return recommendations.slice(0, 10);
+}
+
+
+// =====================================
+// LOAD + DISPLAY UNIFIED CHANNEL AI
+// =====================================
+
+async function loadUnifiedAIRecommendations() {
+  const container = $("#unifiedAIRecommendations");
+
+  if (!currentUser || !db || !container) return;
+
+  container.innerHTML =
+    "<p>Loading Unified Channel AI Recommendations...</p>";
+
+  if (!container.dataset.bound) {
+    container.dataset.bound = "true";
+
+    container.addEventListener("click", async event => {
+      const button = event.target.closest(
+        "[data-unified-ai-save]"
+      );
+
+      if (!button) return;
+
+      const index = Number(button.dataset.unifiedAiSave);
+
+      const recommendation =
+        currentUnifiedAIRecommendations[index];
+
+      if (!recommendation || !recommendation.canSave) return;
+
+      button.disabled = true;
+      button.textContent = "Saving...";
+
+      try {
+        const { data: existing, error: checkError } = await db
+          .from("vx_ai_recommendations")
+          .select("id, recommendation_data")
+          .eq("user_id", currentUser.id)
+          .eq("recommendation_type", "strategy")
+          .eq("status", "pending")
+          .limit(100);
+
+        if (checkError) throw checkError;
+
+        const duplicate = (existing || []).some(item =>
+          item.recommendation_data?.dedupe_key ===
+          recommendation.key
+        );
+
+        if (duplicate) {
+          alert("This recommendation is already saved.");
+          await loadUnifiedAIRecommendations();
+          return;
+        }
+
+        await saveAIRecommendation({
+          type: "strategy",
+
+          inputData: {
+            format: "unified",
+            video_format: recommendation.format || null,
+            video_title: recommendation.videoTitle || null,
+            video_id: recommendation.videoId || null
+          },
+
+          recommendationData: {
+            format: "unified",
+            video_format: recommendation.format || null,
+            dedupe_key: recommendation.key,
+            title: recommendation.title,
+            priority: recommendation.priority,
+            action: recommendation.action
+          },
+
+          explanation: recommendation.explanation,
+
+          confidence: recommendation.confidence
+        });
+
+        alert("Unified recommendation saved successfully!");
+
+        await loadUnifiedAIRecommendations();
+
+      } catch (error) {
+        console.error("Unified AI save error:", error);
+
+        alert(
+          "Could not save recommendation: " + error.message
+        );
+
+        button.disabled = false;
+        button.textContent = "Save Recommendation";
+      }
+    });
+  }
+
+  try {
+    const analytics = await getLatestAnalyticsForAI();
+
+    currentUnifiedAIRecommendations =
+      generateUnifiedAIRecommendations(analytics);
+
+    const { data: saved, error } = await db
+      .from("vx_ai_recommendations")
+      .select(`
+        id,
+        recommendation_data,
+        explanation,
+        confidence,
+        status,
+        created_at
+      `)
+      .eq("user_id", currentUser.id)
+      .eq("recommendation_type", "strategy")
+      .eq("status", "pending")
+      .order("created_at", { ascending: false })
+      .limit(100);
+
+    if (error) throw error;
+
+    const savedUnified = (saved || []).filter(item =>
+      item.recommendation_data?.format === "unified"
+    );
+
+    const savedKeys = new Set(
+      savedUnified.map(item =>
+        item.recommendation_data?.dedupe_key
+      )
+    );
+
+    const pending = currentUnifiedAIRecommendations.filter(item =>
+      item.canSave && !savedKeys.has(item.key)
+    );
+
+    const shortsCount = analytics.filter(item =>
+      item.content_type === "shorts"
+    ).length;
+
+    const longformCount = analytics.filter(item =>
+      item.content_type === "long_form"
+    ).length;
+
+    container.innerHTML = `
+      <div class="panel" style="margin-top:18px;">
+
+        <h3>⚡ Unified Channel AI Intelligence</h3>
+
+        <p class="muted">
+          Cross-format channel overview with separate historical
+          comparisons for Shorts and Long-form. Raw format metrics
+          are not treated as directly interchangeable.
+        </p>
+
+        <button type="button" id="refreshUnifiedAI">
+          Refresh Recommendations
+        </button>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:14px;">
+
+          <div>
+            <small class="muted">SHORTS ANALYSED</small>
+            <h3>${shortsCount}</h3>
+          </div>
+
+          <div>
+            <small class="muted">LONG-FORM ANALYSED</small>
+            <h3>${longformCount}</h3>
+          </div>
+
+        </div>
+
+        <h3 style="margin-top:20px;">New Recommendations</h3>
+
+        ${
+          pending.length
+            ? pending.map(item => {
+                const index =
+                  currentUnifiedAIRecommendations.indexOf(item);
+
+                return `
+                  <div style="padding:14px 0;border-bottom:1px solid #343650;">
+
+                    <strong>${escapeHTML(item.title)}</strong>
+
+                    <p>
+                      <small>
+                        Priority: ${escapeHTML(item.priority)}
+                      </small>
+                    </p>
+
+                    ${
+                      item.videoTitle
+                        ? `<p>${escapeHTML(item.videoTitle)}</p>`
+                        : ""
+                    }
+
+                    <p>${escapeHTML(item.explanation)}</p>
+
+                    <p>
+                      <strong>Next action:</strong>
+                      ${escapeHTML(item.action)}
+                    </p>
+
+                    <p class="muted">
+                      Confidence: ${(item.confidence * 100).toFixed(0)}%
+                    </p>
+
+                    <button type="button"
+                      data-unified-ai-save="${index}">
+                      Save Recommendation
+                    </button>
+
+                  </div>
+                `;
+              }).join("")
+            : `
+              <p class="muted">
+                ${
+                  shortsCount < 3 && longformCount < 3
+                    ? "More actual video analytics are needed for format-specific comparisons."
+                    : "No new recommendations available right now."
+                }
+              </p>
+            `
+        }
+
+        <h3 style="margin-top:22px;">Saved Recommendations</h3>
+
+        ${
+          savedUnified.length
+            ? savedUnified.map(item => {
+                const data = item.recommendation_data || {};
+
+                return `
+                  <div style="padding:12px 0;border-bottom:1px solid #343650;">
+
+                    <strong>
+                      ${escapeHTML(data.title || "Saved recommendation")}
+                    </strong>
+
+                    <p>${escapeHTML(item.explanation || "")}</p>
+
+                    <p>
+                      <strong>Next action:</strong>
+                      ${escapeHTML(data.action || "Review this recommendation.")}
+                    </p>
+
+                    <small class="muted">
+                      Confidence:
+                      ${(Number(item.confidence || 0) * 100).toFixed(0)}%
+                      · Saved:
+                      ${
+                        item.created_at
+                          ? new Date(item.created_at).toLocaleDateString("en-IN")
+                          : "Date unavailable"
+                      }
+                    </small>
+
+                  </div>
+                `;
+              }).join("")
+            : `
+              <p class="muted">
+                No Unified recommendations saved yet.
+              </p>
+            `
+        }
+
+      </div>
+    `;
+
+    const refreshButton = $("#refreshUnifiedAI");
+
+    if (refreshButton) {
+      refreshButton.addEventListener("click", () => {
+        loadUnifiedAIRecommendations();
+      });
+    }
+
+  } catch (error) {
+    console.error("Unified AI Recommendations error:", error);
+
+    container.innerHTML = `
+      <div class="panel">
+        <h3>Unified AI temporarily unavailable</h3>
+        <p>Could not load recommendations.</p>
+        <small class="muted">
+          ${escapeHTML(error.message)}
+        </small>
+        <button type="button" id="retryUnifiedAI">
+          Try Again
+        </button>
+      </div>
+    `;
+
+    const retryButton = $("#retryUnifiedAI");
+
+    if (retryButton) {
+      retryButton.addEventListener("click", () => {
+        loadUnifiedAIRecommendations();
+      });
+    }
+  }
+            }
+                          
 // =====================================
 // PERFORMANCE TRENDS & COMPARISONS
 // =====================================
