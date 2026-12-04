@@ -384,7 +384,7 @@ googleButton.addEventListener("click", async () => {
   googleButton.textContent = "CONNECTING...";
 
   try {
-    const { error } = await db.auth.linkIdentity({
+    const { error } = await db.auth.signInWithOAuth({
       provider: "google",
       options: {
         redirectTo: window.location.origin +
