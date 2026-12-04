@@ -33,6 +33,40 @@ if (window.supabase &&
 }
 
 // =====================================
+// VYRALX SECURE API HEALTH CHECK
+// =====================================
+
+async function verifyVxApiHealth() {
+  if (!db || !currentUser) return false;
+
+  try {
+    const { data, error } = await db.functions.invoke(
+      "vx-api-health",
+      {
+        body: {},
+      }
+    );
+
+    if (error) {
+      console.error("VYRALX API Health Check Failed:", error);
+      return false;
+    }
+
+    if (data?.ok === true && data?.authenticated === true) {
+      console.info("VYRALX API Authentication Verified:", data);
+      return true;
+    }
+
+    console.error("VYRALX API returned an unexpected response:", data);
+    return false;
+
+  } catch (error) {
+    console.error("VYRALX API Connection Error:", error);
+    return false;
+  }
+}
+
+// =====================================
 // 2. PAGE NAVIGATION
 // =====================================
 
