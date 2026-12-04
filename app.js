@@ -1303,6 +1303,109 @@ async function loadPerformanceTrends() {
       "<p>Could not load Performance Trends.</p>";
   }
 }
+
+// =====================================
+// PHASE 5 - AI RECOMMENDATION ENGINE
+// STEP 2: FOUNDATION
+// =====================================
+
+// Get latest analytics snapshot per video
+async function getLatestAnalyticsForAI() {
+  if (!currentUser || !db) {
+    throw new Error("User session or database unavailable.");
+  }
+
+  const { data, error } = await db
+    .from("vx_analytics_snapshots")
+    .select(`
+      video_id,
+      video_title,
+      content_type,
+      views,
+      likes,
+      comments,
+      watch_time_hours,
+      average_view_duration,
+      impressions,
+      click_through_rate,
+      recorded_at
+    `)
+    .eq("user_id", currentUser.id)
+    .in("content_type", ["shorts", "long_form"])
+    .order("recorded_at", { ascending: false })
+    .limit(200);
+
+  if (error) throw error;
+
+  const records = data || [];
+  const latestVideos = new Map();
+
+  records.forEach(item => {
+    const videoKey = [
+      item.content_type,
+      item.video_id || item.video_title || "untitled"
+    ].join("_");
+
+    if (!latestVideos.has(videoKey)) {
+      latestVideos.set(videoKey, item);
+    }
+  });
+
+  return Array.from(latestVideos.values());
+}
+
+
+// Save a recommendation to Supabase
+async function saveAIRecommendation({
+  type,
+  inputData,
+  recommendationData,
+  explanation,
+  confidence
+}) {
+  if (!currentUser || !db) {
+    throw new Error("Please log in first.");
+  }
+
+  const allowedTypes = [
+    "target",
+    "deadline",
+    "strategy"
+  ];
+
+  if (!allowedTypes.includes(type)) {
+    throw new Error("Invalid recommendation type.");
+  }
+
+  const safeConfidence = Number(confidence);
+
+  if (
+    !Number.isFinite(safeConfidence) ||
+    safeConfidence < 0 ||
+    safeConfidence > 1
+  ) {
+    throw new Error("Confidence must be between 0 and 1.");
+  }
+
+  const { data, error } = await db
+    .from("vx_ai_recommendations")
+    .insert({
+      user_id: currentUser.id,
+      recommendation_type: type,
+      input_data: inputData || {},
+      recommendation_data: recommendationData || {},
+      explanation: explanation || null,
+      confidence: safeConfidence,
+      status: "pending"
+    })
+    .select()
+    .single();
+
+  if (error) throw error;
+
+  return data;
+}
+
 // =====================================
 // ANALYTICS FORM - SUPABASE SAVE
 // =====================================
