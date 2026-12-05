@@ -36,6 +36,7 @@ if (window.supabase &&
 // VYRALX SECURE API HEALTH CHECK
 // =====================================
 
+
 async function verifyVxApiHealth() {
   if (!db || !currentUser) return false;
 
@@ -48,55 +49,35 @@ async function verifyVxApiHealth() {
     );
 
     if (error) {
-      console.error("VYRALX API Health Check Failed:", error);
+      console.error(
+        "VYRALX API Health Check Failed:",
+        error.message || error
+      );
       return false;
     }
 
     if (data?.ok === true && data?.authenticated === true) {
-      console.info("VYRALX API Authentication Verified:", data);
+      console.info(
+        "VYRALX API Authentication Verified."
+      );
       return true;
     }
 
-    console.error("VYRALX API returned an unexpected response:", data);
-    return false;
-
-  } catch (error) {
-    console.error("VYRALX API Connection Error:", error);
-    return false;
-  }
-}
-
-async function refreshVxYouTubeAccessToken() {
-
-  if (!db || !currentUser) {
-
-  try {
-    const { data, error } = await db.functions.invoke(
-      "vx-youtube-api",
-      { body: {} }
+    console.error(
+      "VYRALX API returned an unexpected response."
     );
-
-    if (error || data?.ok !== true) {
-      console.error(
-        "YouTube API test failed:",
-        error?.message || data?.error || "Unknown error"
-      );
-      return;
-    }
-
-    console.info("VYRALX YouTube API connected:", {
-      channel: data.channel?.title,
-      subscribers: data.channel?.subscribers,
-      views: data.channel?.views,
-      videos: data.channel?.videos
-    });
+    return false;
 
   } catch (error) {
-    console.error("YouTube API test failed.");
+    console.error("VYRALX API Connection Error.");
+    return false;
   }
 }
-    
+
+
+async function testVxYouTubeApi() {
   if (!db || !currentUser) {
+    console.error("User session unavailable.");
     return {
       ok: false,
       error: "User session unavailable",
@@ -105,7 +86,7 @@ async function refreshVxYouTubeAccessToken() {
 
   try {
     const { data, error } = await db.functions.invoke(
-      "vx-youtube-token-refresh",
+      "vx-youtube-api",
       {
         body: {},
       }
@@ -113,40 +94,36 @@ async function refreshVxYouTubeAccessToken() {
 
     if (error || data?.ok !== true) {
       console.error(
-        "YouTube token refresh failed:",
+        "YouTube API test failed:",
         error?.message || data?.error || "Unknown error"
       );
 
       return {
         ok: false,
-        error: "YouTube token refresh failed",
+        error: data?.error || error?.message || "YouTube API request failed",
       };
     }
 
-    if (
-      typeof data.access_token !== "string" ||
-      !data.access_token
-    ) {
-      console.error("YouTube access token missing from response.");
+    const channel = data.channel;
 
-      return {
-        ok: false,
-        error: "Access token unavailable",
-      };
-    }
+    console.info("VYRALX YouTube API connected:", {
+      channel: channel?.title,
+      subscribers: channel?.subscribers,
+      views: channel?.views,
+      videos: channel?.videos,
+    });
 
     return {
       ok: true,
-      accessToken: data.access_token,
-      expiresIn: data.expires_in,
+      channel,
     };
 
   } catch (error) {
-    console.error("YouTube token refresh request failed.");
+    console.error("YouTube API test request failed.");
 
     return {
       ok: false,
-      error: "Refresh request failed",
+      error: "YouTube API test request failed",
     };
   }
 }
