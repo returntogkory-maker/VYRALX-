@@ -4427,6 +4427,7 @@ if (
   await loadUnifiedIntelligence();
   await loadUnifiedAIRecommendations();
   await loadPerformanceTrends();
+    void testVxYouTubeApi();
 }
 
 
