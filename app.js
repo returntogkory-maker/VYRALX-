@@ -66,6 +66,62 @@ async function verifyVxApiHealth() {
   }
 }
 
+async function refreshVxYouTubeAccessToken() {
+  if (!db || !currentUser) {
+    return {
+      ok: false,
+      error: "User session unavailable",
+    };
+  }
+
+  try {
+    const { data, error } = await db.functions.invoke(
+      "vx-youtube-token-refresh",
+      {
+        body: {},
+      }
+    );
+
+    if (error || data?.ok !== true) {
+      console.error(
+        "YouTube token refresh failed:",
+        error?.message || data?.error || "Unknown error"
+      );
+
+      return {
+        ok: false,
+        error: "YouTube token refresh failed",
+      };
+    }
+
+    if (
+      typeof data.access_token !== "string" ||
+      !data.access_token
+    ) {
+      console.error("YouTube access token missing from response.");
+
+      return {
+        ok: false,
+        error: "Access token unavailable",
+      };
+    }
+
+    return {
+      ok: true,
+      accessToken: data.access_token,
+      expiresIn: data.expires_in,
+    };
+
+  } catch (error) {
+    console.error("YouTube token refresh request failed.");
+
+    return {
+      ok: false,
+      error: "Refresh request failed",
+    };
+  }
+}
+
 // =====================================
 // 2. PAGE NAVIGATION
 // =====================================
