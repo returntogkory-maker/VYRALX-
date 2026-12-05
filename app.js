@@ -67,6 +67,36 @@ async function verifyVxApiHealth() {
 }
 
 async function refreshVxYouTubeAccessToken() {
+    
+async function testVxYouTubeApi() {
+  if (!db || !currentUser) return;
+
+  try {
+    const { data, error } = await db.functions.invoke(
+      "vx-youtube-api",
+      { body: {} }
+    );
+
+    if (error || data?.ok !== true) {
+      console.error(
+        "YouTube API test failed:",
+        error?.message || data?.error || "Unknown error"
+      );
+      return;
+    }
+
+    console.info("VYRALX YouTube API connected:", {
+      channel: data.channel?.title,
+      subscribers: data.channel?.subscribers,
+      views: data.channel?.views,
+      videos: data.channel?.videos
+    });
+
+  } catch (error) {
+    console.error("YouTube API test failed.");
+  }
+}
+    
   if (!db || !currentUser) {
     return {
       ok: false,
