@@ -67,9 +67,8 @@ async function verifyVxApiHealth() {
 }
 
 async function refreshVxYouTubeAccessToken() {
-    
-async function testVxYouTubeApi() {
-  if (!db || !currentUser) return;
+
+  if (!db || !currentUser) {
 
   try {
     const { data, error } = await db.functions.invoke(
