@@ -107,6 +107,34 @@ async function testVxYouTubeApi() {
 
     const channel = data.channel || {};
 
+const liveSubscribers = Number(channel.subscribers) || 0;
+
+// Update 100K Mission
+const missionCount = document.getElementById("missionSubscribers");
+const missionProgress = document.getElementById("currentMissionProgress");
+
+if (missionCount) {
+  missionCount.textContent = liveSubscribers.toLocaleString("en-IN");
+}
+
+if (missionProgress) {
+  const progress = Math.min((liveSubscribers / 100000) * 100, 100);
+  missionProgress.style.width = progress + "%";
+}
+
+// Update 10 Million Ultimate Mission
+const mainMissionCount = document.getElementById("mainMissionSubscribers");
+const mainMissionProgress = document.getElementById("mainMissionProgress");
+
+if (mainMissionCount) {
+  mainMissionCount.textContent = liveSubscribers.toLocaleString("en-IN");
+}
+
+if (mainMissionProgress) {
+  const progress = Math.min((liveSubscribers / 10000000) * 100, 100);
+  mainMissionProgress.style.width = progress + "%";
+}
+
     if (subscribers) {
       subscribers.textContent =
         Number(channel.subscribers).toLocaleString("en-IN");
