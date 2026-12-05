@@ -93,36 +93,37 @@
           <span class="pill">DEMO DATA</span>
         </div>
 
-        <div class="stats-grid">
-          <article class="stat">
-            <small>SUBSCRIBERS</small>
-            <strong>26</strong>
-            <span class="muted">Channel baseline</span>
-          </article>
-          <article class="stat">
-            <small>MISSION TARGET</small>
-            <strong>100K</strong>
-            <span class="positive">By 31 Dec 2026</span>
-          </article>
-          <article class="stat">
-            <small>CONTENT FORMATS</small>
-            <strong>02</strong>
-            <span class="muted">Shorts + long-form</span>
-          </article>
-          <article class="stat">
-            <small>REFRESH TARGET</small>
-            <strong>15m</strong>
-            <span class="muted">Not guaranteed until backend</span>
-          </article>
-        </div>
-        <article class="panel">
-          <div class="panel-head">
-            <div>
-              <div class="eyebrow">SUBSCRIBER TRACKING</div>
-              <h3>Daily Subscriber Snapshot</h3>
-            </div>
-            <span class="pill">MANUAL ENTRY</span>
-          </div>
+        
+<div class="stats-grid">
+  <article class="stat">
+    <small>SUBSCRIBERS</small>
+    <strong id="liveChannelSubscribers">--</strong>
+    <span class="muted">Live YouTube data</span>
+  </article>
+
+  <article class="stat">
+    <small>MISSION TARGET</small>
+    <strong>100K</strong>
+    <span class="positive">By 31 Dec 2026</span>
+  </article>
+
+  <article class="stat">
+    <small>TOTAL VIDEOS</small>
+    <strong id="liveChannelVideos">--</strong>
+    <span class="muted">YouTube channel</span>
+  </article>
+
+  <article class="stat">
+    <small>TOTAL CHANNEL VIEWS</small>
+    <strong id="liveChannelViews">--</strong>
+    <span class="muted">Lifetime views</span>
+  </article>
+</div>
+
+<p id="liveChannelStatus" class="muted tiny">
+  Waiting for YouTube connection...
+</p>
+        
 
           <form id="subscriberSnapshotForm">
             <label for="subscriberCount">Current Subscriber Count</label>
