@@ -165,21 +165,29 @@
               <button class="text-btn" data-goto="achievements">View all →</button>
             </div>
 
-            <div class="progress-block">
-              <div class="progress-label">
-                <span>First 100 subscribers</span>
-                <b>26 / 100</b>
-              </div>
-              <div class="progress"><i style="width:26%"></i></div>
+            
+<div class="progress-block">
 
-              <div class="progress-label">
-                <span>Mission 100K</span>
-                <b>26 / 100,000</b>
-              </div>
-              <div class="progress"><i style="width:2%"></i></div>
+  <div class="progress-label">
+    <span>First 100 subscribers</span>
+    <b id="milestone100Count">26 / 100</b>
+  </div>
+  <div class="progress">
+    <i id="milestone100Progress" style="width:26%"></i>
+  </div>
 
-              <p class="muted tiny">Progress is based on the saved demo baseline. Live sync is not connected.</p>
-            </div>
+  <div class="progress-label">
+    <span>Mission 100K</span>
+    <b id="milestone100kCount">26 / 100,000</b>
+  </div>
+  <div class="progress">
+    <i id="milestone100kProgress" style="width:0.026%"></i>
+  </div>
+
+  <p class="muted tiny">Progress is calculated using live YouTube subscriber data.</p>
+
+</div>
+            
           </article>
 
         </div>
