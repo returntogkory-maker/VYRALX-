@@ -75,9 +75,10 @@ async function verifyVxApiHealth() {
 }
 
 
+
 async function testVxYouTubeApi() {
   if (!db || !currentUser) {
-    console.error("User session unavailable.");
+    alert("YouTube connection check failed: User session unavailable.");
     return {
       ok: false,
       error: "User session unavailable",
@@ -87,31 +88,30 @@ async function testVxYouTubeApi() {
   try {
     const { data, error } = await db.functions.invoke(
       "vx-youtube-api",
-      {
-        body: {},
-      }
+      { body: {} }
     );
 
     if (error || data?.ok !== true) {
-      console.error(
-        "YouTube API test failed:",
-        error?.message || data?.error || "Unknown error"
-      );
+      const message =
+        data?.error || error?.message || "Unknown error";
+
+      alert("YouTube API test failed:\n" + message);
 
       return {
         ok: false,
-        error: data?.error || error?.message || "YouTube API request failed",
+        error: message,
       };
     }
 
-    const channel = data.channel;
+    const channel = data.channel || {};
 
-    console.info("VYRALX YouTube API connected:", {
-      channel: channel?.title,
-      subscribers: channel?.subscribers,
-      views: channel?.views,
-      videos: channel?.videos,
-    });
+    alert(
+      "VYRALX YouTube API CONNECTED!\n\n" +
+      "Channel: " + (channel.title || "Not returned") + "\n" +
+      "Subscribers: " + (channel.subscribers ?? "Not returned") + "\n" +
+      "Views: " + (channel.views ?? "Not returned") + "\n" +
+      "Videos: " + (channel.videos ?? "Not returned")
+    );
 
     return {
       ok: true,
@@ -119,7 +119,7 @@ async function testVxYouTubeApi() {
     };
 
   } catch (error) {
-    console.error("YouTube API test request failed.");
+    alert("YouTube API request failed. Please check the connection.");
 
     return {
       ok: false,
@@ -127,6 +127,7 @@ async function testVxYouTubeApi() {
     };
   }
 }
+
 
 // =====================================
 // 2. PAGE NAVIGATION
