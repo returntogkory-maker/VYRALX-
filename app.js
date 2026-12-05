@@ -76,14 +76,20 @@ async function verifyVxApiHealth() {
 
 
 
+
 async function testVxYouTubeApi() {
+  const status = document.getElementById("liveChannelStatus");
+
+  const subscribers = document.getElementById("liveChannelSubscribers");
+  const views = document.getElementById("liveChannelViews");
+  const videos = document.getElementById("liveChannelVideos");
+
   if (!db || !currentUser) {
-    alert("YouTube connection check failed: User session unavailable.");
-    return {
-      ok: false,
-      error: "User session unavailable",
-    };
+    if (status) status.textContent = "YouTube connection unavailable.";
+    return { ok: false, error: "User session unavailable" };
   }
+
+  if (status) status.textContent = "Syncing YouTube channel data...";
 
   try {
     const { data, error } = await db.functions.invoke(
@@ -92,41 +98,54 @@ async function testVxYouTubeApi() {
     );
 
     if (error || data?.ok !== true) {
-      const message =
-        data?.error || error?.message || "Unknown error";
+      const message = data?.error || error?.message || "Unknown error";
 
-      alert("YouTube API test failed:\n" + message);
+      if (status) status.textContent = "YouTube sync failed: " + message;
 
-      return {
-        ok: false,
-        error: message,
-      };
+      return { ok: false, error: message };
     }
 
     const channel = data.channel || {};
 
-    alert(
-      "VYRALX YouTube API CONNECTED!\n\n" +
-      "Channel: " + (channel.title || "Not returned") + "\n" +
-      "Subscribers: " + (channel.subscribers ?? "Not returned") + "\n" +
-      "Views: " + (channel.views ?? "Not returned") + "\n" +
-      "Videos: " + (channel.videos ?? "Not returned")
-    );
+    if (subscribers) {
+      subscribers.textContent =
+        Number(channel.subscribers).toLocaleString("en-IN");
+    }
 
-    return {
-      ok: true,
-      channel,
-    };
+    if (views) {
+      views.textContent =
+        Number(channel.views).toLocaleString("en-IN");
+    }
+
+    if (videos) {
+      videos.textContent =
+        Number(channel.videos).toLocaleString("en-IN");
+    }
+
+    if (status) {
+      status.textContent =
+        "LIVE DATA CONNECTED · " +
+        (channel.title || "YouTube channel");
+    }
+
+    console.info("VYRALX live channel data updated.");
+
+    return { ok: true, channel };
 
   } catch (error) {
-    alert("YouTube API request failed. Please check the connection.");
+    if (status) {
+      status.textContent = "Could not sync YouTube channel data.";
+    }
+
+    console.error("YouTube channel sync failed.");
 
     return {
       ok: false,
-      error: "YouTube API test request failed",
+      error: "YouTube API request failed"
     };
   }
 }
+
 
 
 // =====================================
