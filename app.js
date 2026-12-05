@@ -135,6 +135,33 @@ if (mainMissionProgress) {
   mainMissionProgress.style.width = progress + "%";
 }
 
+// Update Command Centre Milestones
+const milestone100Count = document.getElementById("milestone100Count");
+const milestone100Progress = document.getElementById("milestone100Progress");
+
+const milestone100kCount = document.getElementById("milestone100kCount");
+const milestone100kProgress = document.getElementById("milestone100kProgress");
+
+if (milestone100Count) {
+  milestone100Count.textContent =
+    liveSubscribers.toLocaleString("en-IN") + " / 100";
+}
+
+if (milestone100Progress) {
+  const progress = Math.min((liveSubscribers / 100) * 100, 100);
+  milestone100Progress.style.width = progress + "%";
+}
+
+if (milestone100kCount) {
+  milestone100kCount.textContent =
+    liveSubscribers.toLocaleString("en-IN") + " / 100,000";
+}
+
+if (milestone100kProgress) {
+  const progress = Math.min((liveSubscribers / 100000) * 100, 100);
+  milestone100kProgress.style.width = progress + "%";
+}
+      
     if (subscribers) {
       subscribers.textContent =
         Number(channel.subscribers).toLocaleString("en-IN");
