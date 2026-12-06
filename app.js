@@ -227,6 +227,7 @@ async function testVxYouTubeShortsAnalytics() {
   );
 
   console.info("Shorts Analytics result:", data);
+    console.log("Shorts Analytics full response:", data);
 }
 
 
