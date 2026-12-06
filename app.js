@@ -201,6 +201,34 @@ if (milestone100kProgress) {
   }
 }
 
+async function testVxYouTubeShortsAnalytics() {
+  if (!db || !currentUser) {
+    alert("VYRALX login session unavailable.");
+    return;
+  }
+
+  const { data, error } = await db.functions.invoke(
+    "vx-youtube-shorts-analytics",
+    { body: {} }
+  );
+
+  if (error || data?.ok !== true) {
+    alert(
+      "Shorts Analytics test failed:\n" +
+      (data?.error || error?.message || "Unknown error")
+    );
+    console.error("Shorts Analytics:", error || data);
+    return;
+  }
+
+  alert(
+    "Shorts Analytics test successful!\n" +
+    "Records synced: " + data.synced
+  );
+
+  console.info("Shorts Analytics result:", data);
+}
+
 
 
 // =====================================
