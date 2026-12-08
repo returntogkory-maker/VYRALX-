@@ -768,12 +768,26 @@ async function loadShortsIntelligence() {
 
   try {
     const { data, error } = await db
-      .from("vx_analytics_snapshots")
-      .select("video_title, video_id, views, likes, comments, average_view_duration, recorded_at")
-      .eq("user_id", currentUser.id)
-      .eq("content_type", "shorts")
-      .order("recorded_at", { ascending: false })
-      .limit(100);
+  .from("vx_analytics_snapshots")
+  .select("video_title, video_id, views, likes, comments, average_view_duration, recorded_at")
+  .eq("user_id", currentUser.id)
+  .eq("content_type", "shorts")
+  .eq("data_source", "youtube_api")
+  .order("recorded_at", { ascending: false })
+  .limit(200);
+
+if (error) throw error;
+
+const seenVideoIds = new Set();
+
+const shorts = (data || []).filter((item) => {
+  if (!item.video_id || seenVideoIds.has(item.video_id)) {
+    return false;
+  }
+
+  seenVideoIds.add(item.video_id);
+  return true;
+});
 
     if (error) throw error;
 
