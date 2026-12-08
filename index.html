@@ -992,5 +992,10 @@ window.addEventListener("error", function(e) {
 
 <script src="app.js?v=39" defer></script>
 </body>
+  <script>
+document.addEventListener("click", function(e) {
+  alert("TAP DETECTED: " + e.target.tagName);
+}, true);
+  </script>
   </html>
   
