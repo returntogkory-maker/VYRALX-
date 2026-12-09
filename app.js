@@ -4469,12 +4469,6 @@ function setupChallengeForms() {
 
 
 
-async function applySession(session) {
-
-  const user = session?.user || null;
-
-  if (!user) {
-    activeUserId = null;
 
 async function applySession(session) {
   const user = session?.user || null;
