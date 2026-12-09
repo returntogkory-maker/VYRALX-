@@ -789,15 +789,8 @@ const shorts = (data || []).filter((item) => {
   return true;
 });
 
-    if (error) throw error;
+     if (error) throw error;
 
-    const shorts = data || [];
-
-    if (!shorts.length) {
-      summary.innerHTML = "<p>No Shorts analytics recorded yet. Add your first Short above.</p>";
-      history.innerHTML = "";
-      return;
-    }
 
     const totalViews = shorts.reduce(
       (sum, item) => sum + Number(item.views || 0), 0
