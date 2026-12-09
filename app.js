@@ -4499,9 +4499,10 @@ if (
     const { data, error } = await db.functions.invoke(
       "vx-youtube-token-store",
       {
-        body: {
-          refresh_token: session.provider_refresh_token
-        }
+  body: {
+    refresh_token: session.provider_refresh_token
+  }
+      }
       }
     );
 
