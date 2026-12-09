@@ -4496,15 +4496,16 @@ if (
   youtubeTokenStoreAttempted = true;
 
   try {
-    const { data, error } = await db.functions.invoke(
-      "vx-youtube-token-store",
-      {
-  body: {
-    refresh_token: session.provider_refresh_token
+    
+const { data, error } = await db.functions.invoke(
+  "vx-youtube-token-store",
+  {
+    body: {
+      refresh_token: session.provider_refresh_token
+    }
   }
-      }
-      }
-    );
+);
+      
 
     if (error || data?.ok !== true) {
       youtubeTokenStoreAttempted = false;
