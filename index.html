@@ -979,25 +979,6 @@
 
 </div>
 
-<script>
-window.addEventListener("error", function(e) {
-  alert(
-    "VYRALX ERROR:\n" +
-    e.message +
-    "\nLine: " + e.lineno +
-    "\nFile: " + e.filename
-  );
-});
-
-document.addEventListener("click", function(e) {
-  alert(
-    "TAP DETECTED\n" +
-    "Element: " + e.target.tagName +
-    "\nID: " + (e.target.id || "No ID")
-  );
-}, true);
-</script>
-  
 <script src="app.js?v=43" defer></script>
 </body>
 </html>
