@@ -793,7 +793,6 @@ if (!shorts.length) {
   history.innerHTML = "";
   return;
 }
-     if (error) throw error;
 
 
     const totalViews = shorts.reduce(
