@@ -4475,53 +4475,57 @@ async function applySession(session) {
 
   if (!user) {
     activeUserId = null;
+
+async function applySession(session) {
+  const user = session?.user || null;
+
+  if (!user) {
+    activeUserId = null;
     currentUser = null;
     tasks = [];
 
     renderTasks();
     showLogin();
-
     return;
   }
+
   const hasGoogleIdentity = user.identities?.some(
-  identity => identity.provider === "google"
-);
+    identity => identity.provider === "google"
+  );
 
-if (
-  hasGoogleIdentity &&
-  !youtubeTokenStoreAttempted &&
-  typeof session?.provider_refresh_token === "string" &&
-  session.provider_refresh_token.length > 0
-) {
-  youtubeTokenStoreAttempted = true;
+  if (
+    hasGoogleIdentity &&
+    !youtubeTokenStoreAttempted &&
+    typeof session?.provider_refresh_token === "string" &&
+    session.provider_refresh_token.length > 0
+  ) {
+    youtubeTokenStoreAttempted = true;
 
-  try {
-    
-const { data, error } = await db.functions.invoke(
-  "vx-youtube-token-store",
-  {
-    body: {
-      refresh_token: session.provider_refresh_token
-    }
-  }
-);
-      
-
-    if (error || data?.ok !== true) {
-      youtubeTokenStoreAttempted = false;
-      console.error(
-        "YouTube token storage failed:",
-        error?.message || data?.error || "Unknown error"
+    try {
+      const { data, error } = await db.functions.invoke(
+        "vx-youtube-token-store",
+        {
+          body: {
+            refresh_token: session.provider_refresh_token
+          }
+        }
       );
-    } else {
-      console.info("YouTube token securely stored.");
-    }
 
-  } catch (error) {
-    youtubeTokenStoreAttempted = false;
-    console.error("YouTube token storage failed.");
+      if (error || data?.ok !== true) {
+        youtubeTokenStoreAttempted = false;
+        console.error(
+          "YouTube token storage failed:",
+          error?.message || data?.error || "Unknown error"
+        );
+      } else {
+        console.info("YouTube token securely stored.");
+      }
+    } catch (error) {
+      youtubeTokenStoreAttempted = false;
+      console.error("YouTube token storage failed:", error);
+    }
   }
-}
+
   if (activeUserId === user.id) return;
 
   activeUserId = user.id;
@@ -4529,7 +4533,6 @@ const { data, error } = await db.functions.invoke(
 
   showWorkspace();
 
-  // Secure API authentication check
   void verifyVxApiHealth();
 
   await loadTasks();
@@ -4543,8 +4546,10 @@ const { data, error } = await db.functions.invoke(
   await loadUnifiedIntelligence();
   await loadUnifiedAIRecommendations();
   await loadPerformanceTrends();
-    void testVxYouTubeApi();
+
+  void testVxYouTubeApi();
 }
+      
 
 
 // =====================================
