@@ -4721,9 +4721,7 @@ function startMissionCountdown() {
 const exportBtn = $("#exportBtn");
 
 if (exportBtn) {
-
   exportBtn.addEventListener("click", () => {
-
     const report = [
       "VYRALX — CREATOR COMMAND CENTRE",
       "TASK REPORT",
@@ -4746,22 +4744,17 @@ if (exportBtn) {
     link.download = "VYRALX-report.txt";
 
     document.body.appendChild(link);
-
     link.click();
-
     link.remove();
 
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 
     const status = $("#exportStatus");
-
     if (status) {
       status.textContent = "Report exported successfully.";
     }
-
   });
 }
-
 
 // =====================================
 // START VYRALX
@@ -4772,7 +4765,4 @@ startMissionCountdown();
 setupChallengePresets();
 setupChallengeForms();
 initializeAuth();
-
-
-
       
