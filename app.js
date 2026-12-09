@@ -788,7 +788,11 @@ const shorts = (data || []).filter((item) => {
   seenVideoIds.add(item.video_id);
   return true;
 });
-
+if (!shorts.length) {
+  summary.innerHTML = "<p>No Shorts analytics recorded yet. Sync your YouTube data first.</p>";
+  history.innerHTML = "";
+  return;
+}
      if (error) throw error;
 
 
